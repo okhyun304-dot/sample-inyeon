@@ -1,0 +1,764 @@
+<!doctype html><html lang="ko" data-theme="light"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>인연</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Nanum+Myeongjo:wght@700;800&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,400&family=Noto+Serif+KR:wght@300;400&display=swap" rel="stylesheet"><style>
+:root{
+  --bg:#faf7f1; --surface:#fffdf8; --ink:#2b2620; --ink-soft:#5c534a;
+  --muted:#938779; --line:#e8e0d3; --accent:#bf4e30; --accent-soft:#e9d9cf;
+  --shadow:0 8px 40px rgba(60,40,20,.10);
+  --serif:'Pretendard','Pretendard Variable',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','맑은 고딕',system-ui,sans-serif;
+  --fs:19px; --maxw:660px;
+}
+html[data-theme="dark"]{
+  --bg:#151210; --surface:#1e1a16; --ink:#ece4d7; --ink-soft:#c3b8a8;
+  --muted:#8f8474; --line:#2e2820; --accent:#e5794f; --accent-soft:#3a2b23;
+  --shadow:0 8px 40px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:var(--serif); font-size:var(--fs); line-height:1.95;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  word-break:keep-all; overflow-wrap:break-word;
+}
+#progress{position:fixed;top:0;left:0;height:3px;width:0;background:var(--accent);z-index:60;transition:width .1s linear}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:.5rem;
+  padding:.55rem .8rem;background:var(--surface);border-bottom:1px solid var(--line)}
+.topbar .tb-title{font-size:.9rem;font-weight:600;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .spacer{flex:1}
+.iconbtn{border:1px solid var(--line);background:var(--surface);color:var(--ink-soft);
+  width:38px;height:38px;border-radius:10px;font-size:1rem;cursor:pointer;display:flex;
+  align-items:center;justify-content:center;transition:.15s;flex:none;font-family:var(--serif)}
+.iconbtn:hover{border-color:var(--accent);color:var(--accent)}
+.iconbtn.sm{width:34px;height:34px;font-size:.85rem}
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.4);opacity:0;visibility:hidden;transition:.25s;z-index:70}
+.backdrop.open{opacity:1;visibility:visible}
+.drawer{position:fixed;top:0;left:0;height:100%;width:min(86vw,360px);background:var(--surface);
+  z-index:80;transform:translateX(-100%);transition:transform .28s cubic-bezier(.4,0,.2,1);
+  box-shadow:var(--shadow);display:flex;flex-direction:column;border-right:1px solid var(--line)}
+.drawer.open{transform:none}
+.drawer .dhead{padding:1.1rem 1.2rem .8rem;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between}
+.drawer .dhead b{font-size:1rem}
+.toc{overflow-y:auto;padding:.6rem 0 2rem}
+.toc .part-t{padding:1rem 1.2rem .35rem;font-size:.72rem;letter-spacing:.08em;font-weight:700;
+  color:var(--accent);text-transform:uppercase}
+.toc .part-name{padding:0 1.2rem .5rem;font-size:.82rem;color:var(--muted);line-height:1.5}
+.toc a{display:flex;gap:.6rem;padding:.42rem 1.2rem;color:var(--ink-soft);text-decoration:none;
+  font-size:.9rem;line-height:1.5;transition:.12s;border-left:2px solid transparent}
+.toc a .n{color:var(--muted);font-variant-numeric:tabular-nums;flex:none;min-width:1.6em;text-align:right}
+.toc a:hover{background:var(--bg);color:var(--ink)}
+.toc a.active{color:var(--accent);border-left-color:var(--accent);background:var(--accent-soft)}
+/* cover (image) */
+.cover{min-height:calc(100svh - 53px);display:flex;align-items:center;justify-content:center;
+  background:#000;padding:0;position:relative;overflow:hidden}
+.cover-img{max-width:100%;max-height:calc(100svh - 53px);width:auto;height:auto;object-fit:contain;display:block}
+/* 텍스트 표지 (표지 이미지 없을 때) */
+.cover.text{background:var(--bg);flex-direction:column;padding:3rem 1.8rem;text-align:center}
+.cover .cover-kick{font-size:.78rem;letter-spacing:.3em;color:var(--accent);font-weight:700;margin-bottom:2.2rem}
+.cover .cover-title{font-size:clamp(2.3rem,9.5vw,3.9rem);font-weight:800;line-height:1.28;
+  margin:0 0 1.7rem;letter-spacing:-.02em;color:var(--ink);word-break:keep-all}
+.cover .cover-rule{width:48px;height:2px;background:var(--accent);opacity:.6;margin:0 auto 1.7rem}
+.cover .cover-sub{font-size:clamp(.95rem,3.4vw,1.08rem);color:var(--ink-soft);line-height:1.75;
+  max-width:23em;margin:0 auto;word-break:keep-all}
+.cover.text .scroll-hint{color:var(--muted);text-shadow:none}
+.cover .scroll-hint{position:absolute;bottom:1.2rem;left:50%;transform:translateX(-50%);
+  font-size:.75rem;color:rgba(255,255,255,.72);text-shadow:0 1px 5px rgba(0,0,0,.7);
+  animation:bob 2s ease-in-out infinite;z-index:2;letter-spacing:.02em}
+@keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,6px)}}
+.part{min-height:78vh;display:flex;flex-direction:column;justify-content:center;text-align:center;
+  padding:5rem 1.35rem;scroll-margin-top:70px}
+.part .pnum{font-size:.85rem;letter-spacing:.3em;color:var(--accent);font-weight:700;margin-bottom:1.4rem}
+.part .pdot{width:6px;height:6px;border-radius:50%;background:var(--accent);margin:0 auto 1.4rem}
+.part h2{font-size:clamp(1.7rem,6vw,2.5rem);line-height:1.35;margin:0 auto;font-weight:800;letter-spacing:-.01em;max-width:17em}
+.book-toc{max-width:var(--maxw);margin:0 auto;padding:4.5rem 1.6rem 3rem;scroll-margin-top:64px}
+.book-toc .bt-kick{text-align:center;font-size:.78rem;letter-spacing:.32em;color:var(--accent);font-weight:700;margin-bottom:1rem}
+.book-toc .bt-title{text-align:center;font-size:1.9rem;font-weight:800;margin:0 0 3.2rem;letter-spacing:-.01em}
+.updbox{max-width:36em;margin:0 auto 2.8rem;padding:1.05rem 1.25rem 1.1rem;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.updbox .upd-head{font-size:.82rem;font-weight:700;color:var(--accent);margin-bottom:.7rem;display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;letter-spacing:.01em}
+.updbox .upd-note{font-size:.72rem;font-weight:500;color:var(--muted);letter-spacing:0}
+.updbox .upd-list{list-style:none;margin:0;padding:0}
+.updbox .upd-list li{display:flex;gap:.55rem;padding:.28rem 0;font-size:.83rem;color:var(--ink-soft);line-height:1.55;align-items:baseline}
+.updbox .upd-date{flex:none;color:var(--muted);font-variant-numeric:tabular-nums;font-size:.78rem}
+.updbox .upd-sep{flex:none;color:var(--line)}
+.bt-part{margin-bottom:3rem}
+.bt-part .bt-pnum{font-size:.74rem;letter-spacing:.16em;color:var(--accent);font-weight:700;margin-bottom:.35rem}
+.bt-part .bt-ptitle{font-size:1.14rem;font-weight:700;margin-bottom:1.1rem;line-height:1.5}
+.bt-part ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.bt-part li{border-bottom:1px solid var(--line)}
+.bt-part a{display:flex;gap:.85rem;align-items:baseline;padding:.66rem .2rem;text-decoration:none;color:var(--ink-soft);font-size:.95rem;line-height:1.55;transition:.12s}
+.bt-part a:hover{color:var(--accent)}
+.bt-part a .n{flex:none;min-width:1.8em;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;font-size:.85rem}
+/* 읽기 경로 */
+.paths{max-width:var(--maxw);margin:0 auto;padding:4rem 1.6rem 2rem;scroll-margin-top:64px}
+.paths .bt-kick{text-align:center;font-size:.78rem;letter-spacing:.32em;color:var(--accent);font-weight:700;margin-bottom:1rem}
+.paths .bt-title{text-align:center;font-size:1.6rem;font-weight:800;margin:0 0 2.4rem;letter-spacing:-.01em}
+.course{border:1px solid var(--line);border-radius:14px;padding:1.3rem 1.3rem .5rem;margin-bottom:1.4rem;background:var(--surface)}
+.course-head{display:flex;align-items:center;gap:.85rem;margin-bottom:1rem}
+.course-ico{font-size:1.55rem;flex:none;line-height:1}
+.course-title{font-size:1.12rem;font-weight:800;letter-spacing:-.01em}
+.course-desc{font-size:.82rem;color:var(--muted);margin-top:.15rem}
+.course-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.course-list li{border-bottom:1px solid var(--line)}
+.course-list a{display:flex;gap:.7rem;align-items:baseline;padding:.6rem .1rem;text-decoration:none;color:var(--ink-soft);font-size:.92rem;line-height:1.5;transition:.12s}
+.course-list a:hover{color:var(--accent)}
+.course-list a .n{flex:none;min-width:2em;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;font-size:.82rem}
+/* 파트 간 연결글 / 맺음글 */
+.bridge{max-width:var(--maxw);margin:0 auto;padding:3.4rem 1.6rem 3.8rem;text-align:center}
+.bridge::before{content:"";display:block;width:40px;height:2px;background:var(--accent);opacity:.5;margin:0 auto 2.3rem}
+.bridge p{color:var(--ink-soft);font-size:1.02em;line-height:1.9;margin:0 auto 1rem;max-width:26em}
+.bridge.epilogue{padding-top:4.6rem;padding-bottom:6rem;scroll-margin-top:64px}
+.bridge.epilogue::before{display:none}
+.bridge .bridge-kick{font-size:.78rem;letter-spacing:.3em;color:var(--accent);font-weight:700;margin-bottom:1.9rem}
+.bridge.epilogue p{color:var(--ink-soft)}
+/* prologue */
+.prologue{max-width:var(--maxw);margin:0 auto;padding:4.5rem 1.6rem 2rem;scroll-margin-top:64px}
+.prologue .pro-kick{text-align:center;font-size:.78rem;letter-spacing:.32em;color:var(--accent);font-weight:700;margin-bottom:1.7rem}
+.prologue .pro-title{text-align:center;font-size:clamp(1.7rem,5.5vw,2.3rem);font-weight:800;line-height:1.36;margin:0 0 2.6rem;letter-spacing:-.01em}
+.preface .pro-kick{margin-bottom:2.4rem}
+.preface p{color:var(--ink-soft)}
+.prologue p{margin:0 0 1.5rem;line-height:1.9}
+.prologue figure{margin:2.8rem 0}
+.prologue figure img{width:100%;height:auto;border-radius:12px;box-shadow:var(--shadow);display:block}
+.prologue figcaption{text-align:center;font-size:.85rem;color:var(--muted);line-height:1.65;margin-top:1rem;padding:0 .4rem}
+.prologue .pro-divider{width:44px;height:2px;background:var(--accent);opacity:.5;border:0;margin:3.6rem auto}
+.pro-callout{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);
+  border-radius:12px;padding:1.7rem 1.5rem .7rem;margin:2.6rem 0;box-shadow:var(--shadow)}
+.pro-callout .co-p{font-size:.95rem;line-height:1.8;color:var(--ink-soft);margin:0 0 1.05rem}
+.pro-callout .co-p:first-child{color:var(--accent);font-weight:700;letter-spacing:.02em}
+.pro-callout .co-div{height:1px;background:var(--line);border:0;margin:1.25rem 0}
+.prologue .pro-shead{text-align:center;font-size:1.12rem;font-weight:800;color:var(--ink);
+  margin:3.6rem 0 .6rem;letter-spacing:-.01em}
+.prologue .pro-mark{display:inline-flex;align-items:center;justify-content:center;width:2rem;height:2rem;
+  border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:.95rem;margin:2.4rem 0 1.1rem}
+.chapter{position:relative;max-width:var(--maxw);margin:0 auto;padding:3.6rem 1.6rem 1.2rem;scroll-margin-top:64px;
+  content-visibility:auto;contain-intrinsic-size:0 1200px}
+.chapter .cnum{font-size:.82rem;font-weight:700;color:var(--accent);letter-spacing:.05em;margin-bottom:.7rem}
+.chapter h3{font-size:clamp(1.5rem,5vw,2rem);line-height:1.36;margin:0 0 1rem;font-weight:800;letter-spacing:-.01em}
+.chapter .csub{font-size:1.05rem;line-height:1.7;color:var(--ink-soft);border-left:3px solid var(--accent);
+  padding:.15rem 0 .15rem 1rem;margin:0 0 2.1rem;font-weight:500}
+.chapter .csub::before{content:"“"}
+.chapter .csub::after{content:"”"}
+.chapter p{margin:0 0 1.35rem}
+/* 꼭지 삽화 (도해) — 다크모드에서도 흰 카드로 */
+.chapter figure.dgm{margin:2.6rem 0 1.4rem;background:#fff;border:1px solid var(--line);
+  border-radius:12px;padding:.85rem;box-shadow:var(--shadow)}
+.chapter figure.dgm img{width:100%;height:auto;display:block;border-radius:4px}
+.chapter figure.dgm figcaption{text-align:center;font-size:.84rem;color:#64748B;line-height:1.6;margin-top:.7rem}
+.chapter .divider{height:1px;background:var(--line);border:0;margin:3.4rem auto;width:70%}
+.chapter:last-of-type .divider{display:none}
+/* prev/next chapter nav */
+.chnav{display:flex;gap:.7rem;margin:2.4rem 0 0}
+.chnav a{flex:1;min-width:0;text-decoration:none;color:var(--ink-soft);font-size:.86rem;line-height:1.45;
+  padding:.7rem .9rem;border:1px solid var(--line);border-radius:10px;transition:.15s;background:var(--surface)}
+.chnav a:hover{border-color:var(--accent);color:var(--accent)}
+.chnav a.next{text-align:right}
+.chnav a.ch-hide{visibility:hidden;pointer-events:none}
+.chnav a .dir{display:block;font-size:.72rem;color:var(--muted);margin-bottom:.18rem}
+.chnav a .t{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* resume reading bar */
+#resumeBar{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);z-index:45;
+  display:none;align-items:center;gap:.5rem;background:var(--accent);color:#fff;
+  padding:.58rem 1.1rem;border-radius:22px;box-shadow:var(--shadow);cursor:pointer;
+  font-size:.85rem;font-weight:600;font-family:var(--serif)}
+#resumeBar.show{display:inline-flex}
+#resumeBar .rb-x{opacity:.85;padding-left:.2rem;font-weight:400}
+/* per-chapter copy button */
+.copy-btn{position:absolute;top:1.5rem;right:1.6rem;z-index:5;display:inline-flex;align-items:center;
+  gap:.34rem;border:1px solid var(--line);background:var(--surface);color:var(--muted);
+  padding:.34rem .62rem;border-radius:9px;font-size:.74rem;font-family:var(--serif);font-weight:600;
+  cursor:pointer;line-height:1;opacity:.6;transition:.15s}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent);opacity:1}
+.copy-btn.copied{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);opacity:1}
+.copy-btn .cb-ico{font-size:.9rem}
+@media (max-width:520px){ .copy-btn{top:1rem;right:1.3rem} }
+@media print{ .copy-btn{display:none!important} }
+.search-overlay{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.5);display:none;padding:7vh 1rem 1rem}
+.search-overlay.open{display:block}
+.search-box{max-width:640px;margin:0 auto;background:var(--surface);border:1px solid var(--line);
+  border-radius:14px;box-shadow:var(--shadow);overflow:hidden;max-height:86vh;display:flex;flex-direction:column}
+.search-head{display:flex;gap:.35rem;padding:.55rem .7rem;border-bottom:1px solid var(--line);align-items:center}
+.search-ico{padding-left:.35rem;color:var(--muted);font-size:.95rem}
+#searchInput{flex:1;border:0;background:transparent;color:var(--ink);font-size:1.05rem;
+  font-family:var(--serif);padding:.45rem .3rem;outline:none}
+.search-results{overflow-y:auto;padding:.2rem 0}
+.search-empty{padding:1.5rem;text-align:center;color:var(--muted);font-size:.9rem;line-height:1.6}
+.search-result{display:block;padding:.7rem 1.1rem;text-decoration:none;border-bottom:1px solid var(--line)}
+.search-result:hover{background:var(--bg)}
+.sr-title{font-size:.92rem;font-weight:700;margin-bottom:.28rem;color:var(--ink)}
+.sr-count{font-size:.7rem;color:var(--accent);border:1px solid var(--accent-soft);border-radius:10px;
+  padding:.02em .5em;margin-left:.4em;font-weight:600;white-space:nowrap}
+.sr-snip{font-size:.85rem;color:var(--ink-soft);line-height:1.6;word-break:keep-all}
+.sr-snip mark,mark.shl{background:#ffe08a;color:#1a1a1a;padding:0 .12em;border-radius:2px;font-weight:600}
+.dtools{display:flex;gap:.5rem;padding:.75rem 1.2rem;border-bottom:1px solid var(--line)}
+.dtool{flex:1;display:flex;align-items:center;justify-content:center;gap:.35rem;padding:.6rem .4rem;
+  border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink-soft);font-size:.82rem;
+  font-family:var(--serif);cursor:pointer;text-decoration:none;transition:.15s}
+.dtool:hover{border-color:var(--accent);color:var(--accent)}
+#toTop{position:fixed;right:1.1rem;bottom:1.1rem;z-index:40;opacity:0;visibility:hidden;transition:.2s}
+#toTop.show{opacity:1;visibility:visible}
+.endmark{text-align:center;padding:4rem 1.35rem 6rem;color:var(--muted);font-size:.9rem}
+.endmark .em-dot{width:6px;height:6px;background:var(--accent);border-radius:50%;margin:0 auto 1.5rem}
+@media (max-width:520px){
+  :root{--fs:21px}
+  .chapter{padding:2.9rem 1.3rem .6rem}
+  .book-toc{padding:3.5rem 1.3rem 2rem}
+}
+@media (max-width:430px){ .tb-title{display:none} }
+@media print{
+  @page{margin:16mm 14mm}
+  html,html[data-theme="dark"],html[data-theme="light"]{
+    --bg:#fff;--surface:#fff;--ink:#1a1a1a;--ink-soft:#3a3a3a;--muted:#6a6a6a;
+    --line:#d5d5d5;--accent:#b5451f;--accent-soft:#f2e8e2;--shadow:none;
+  }
+  .topbar,.drawer,.backdrop,#toTop,#progress,.scroll-hint,.search-overlay,.chnav,#resumeBar{display:none!important}
+  body{background:#fff;color:#1a1a1a;font-size:11.5pt}
+  .cover{min-height:auto;background:#fff;page-break-after:always}
+  .cover-img{max-height:96vh}
+  .prologue{page-break-after:always;padding-top:1rem}
+  .prologue figure{page-break-inside:avoid}
+  .prologue figure img{box-shadow:none;border:1px solid var(--line)}
+  .pro-callout{box-shadow:none;page-break-inside:avoid}
+  .book-toc{page-break-after:always}
+  .part{min-height:auto;page-break-before:always;page-break-after:avoid}
+  .chapter{page-break-inside:avoid;content-visibility:visible!important;contain-intrinsic-size:auto!important;padding-top:1.6rem}
+  .chapter figure.dgm{page-break-inside:avoid;box-shadow:none}
+  .chapter h3{page-break-after:avoid}
+  .chapter .csub{page-break-after:avoid}
+  :root{--maxw:100%}
+}
+
+
+/* ── PDF 저장 (PDF_SIZE_PATCH_v2) ───────────────────────── */
+#pdfOverlay{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.5);display:none;
+  align-items:center;justify-content:center;padding:1.2rem}
+#pdfOverlay.open{display:flex}
+#pdfOverlay .pdf-box{width:100%;max-width:390px;background:var(--surface);border:1px solid var(--line);
+  border-radius:14px;box-shadow:var(--shadow);padding:1.15rem 1.2rem 1rem;font-family:var(--serif)}
+#pdfOverlay .pdf-h{font-size:1rem;font-weight:700;color:var(--ink);margin-bottom:.9rem;text-align:center}
+#pdfOverlay .pdf-opts{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+#pdfOverlay .pdf-opts button{padding:.72rem .3rem;border:1px solid var(--line);border-radius:9px;
+  background:var(--bg);color:var(--ink-soft);font-family:var(--serif);font-size:.9rem;cursor:pointer}
+#pdfOverlay .pdf-opts button:hover{border-color:var(--accent);color:var(--accent)}
+#pdfOverlay .pdf-opts button.on{border-color:var(--accent);color:var(--accent);font-weight:700}
+#pdfOverlay .pdf-chk{display:flex;align-items:center;gap:.45rem;margin:.9rem .1rem .1rem;
+  font-size:.85rem;color:var(--ink-soft);cursor:pointer}
+#pdfOverlay .pdf-note{font-size:.78rem;color:var(--muted);line-height:1.6;margin:.55rem .1rem .9rem}
+#pdfOverlay .pdf-cancel{width:100%;padding:.55rem;border:0;border-radius:9px;background:transparent;
+  color:var(--muted);font-family:var(--serif);font-size:.85rem;cursor:pointer}
+#pdfOverlay .pdf-prog{display:none;text-align:center;font-size:.85rem;color:var(--ink-soft);padding:.6rem 0 .2rem}
+#pdfOverlay.busy .pdf-opts,#pdfOverlay.busy .pdf-chk,#pdfOverlay.busy .pdf-note,
+#pdfOverlay.busy .pdf-cancel{display:none}
+#pdfOverlay.busy .pdf-prog{display:block}
+@media print{
+  #pdfOverlay{display:none!important}
+  html[data-pdf="l"]   body{font-size:14pt}
+  html[data-pdf="xl"]  body{font-size:17.5pt}
+  html[data-pdf="xxl"] body{font-size:22pt}
+  html[data-pdf="l"] .chapter,html[data-pdf="xl"] .chapter,html[data-pdf="xxl"] .chapter{padding-top:1rem}
+  html[data-pdfbreak="1"] .chapter{page-break-before:always}
+  /* 그림이 빠지거나 회색으로 죽지 않도록 */
+  figure.dgm,figure.dgm img,.prologue figure,.prologue figure img{
+    -webkit-print-color-adjust:exact;print-color-adjust:exact}
+  figure.dgm img,.prologue figure img{max-width:100%;height:auto}
+}
+
+
+/* 엮은이의 말 (@preface) */
+.preface{max-width:var(--maxw);margin:0 auto;padding:4.5rem 1.4rem 4rem;border-bottom:1px solid var(--line)}
+.preface .pf-k{font:400 .72rem "Cormorant Garamond",serif;letter-spacing:.45em;color:var(--muted)}
+.preface h2{font:700 1.65rem/1.4 "Nanum Myeongjo",serif;margin:.5rem 0 2.4rem;color:var(--ink)}
+.preface .pf-part{margin-bottom:2.6rem}
+.preface .pf-n{display:block;font:italic 400 1.15rem "Cormorant Garamond",serif;color:var(--muted);margin-bottom:.6rem}
+.preface p{margin:0 0 1.1rem;line-height:2}
+.preface .pf-q{font-family:"Nanum Myeongjo",serif;font-weight:700;font-size:1.12em;text-align:center;margin:1.8rem 0;color:var(--ink)}
+.preface .pf-sign{text-align:right;font-size:.88em;color:var(--muted);margin-top:2.4rem}
+@font-face{font-family:BookTitle;src:url(img/b408af35544e.ttf) format('truetype');font-display:swap}
+:root{--bg:#f6f2ea;--surface:#fffdf8;--ink:#2b2620;--ink-soft:#5c534a;--muted:#8a7f72;--line:#e6ddcf;--accent:#1f6f8b;--accent-soft:#dcecf1;--maxw:720px}
+html[data-theme="dark"]{--bg:#10151a;--surface:#161d24;--ink:#e8e3d9;--ink-soft:#bdb6a9;--muted:#8f99a5;--line:#2a333d;--accent:#5fb3cf;--accent-soft:#1a2c35}
+.chapter{content-visibility:visible;contain-intrinsic-size:auto}
+.cover.text{background:linear-gradient(180deg,rgba(6,22,32,.35) 0%,rgba(6,22,32,.05) 22%,rgba(6,22,32,.10) 42%,rgba(6,22,32,.70) 68%,rgba(6,22,32,.88) 100%),url(img/c99a79312b09.jpg) center/cover no-repeat,#0f3b52;color:#fff;min-height:calc(100svh - 54px);justify-content:flex-end;padding-bottom:3.2rem}
+.cover .cover-title,.cover .cover-sub,.cover .cover-kick,.cover-start{text-shadow:0 2px 14px rgba(0,0,0,.45)}
+@media (max-aspect-ratio:3/4){.cover.text{background-position:center,center}}
+.cover .cover-title{font-family:BookTitle,serif;font-weight:400;color:#fff;letter-spacing:.04em}
+.cover .cover-kick{color:#bfe3ef}.cover .cover-sub{color:#e9f3f6}.cover.text .scroll-hint{color:#e9f3f6}
+.cover .cover-rule{background:#bfe3ef}
+.cover-start{display:inline-block;margin:2rem 0;text-decoration:none;border-bottom:1px solid #bfe3ef;color:#fff;font-size:.95rem}
+.cover-note{color:#d6e9ef;font-size:.78rem;letter-spacing:.08em}
+.bt-title,.chapter h3,.pro-title{font-family:BookTitle,serif;font-weight:400}
+.chapter .cnum{letter-spacing:.18em}
+.chapter h3{padding-left:.8rem;border-left:3px solid var(--accent)}
+.chapter .csub{font-size:.95rem;border:0;padding:0;color:var(--ink-soft);margin-bottom:.4rem}
+.chapter .csub::before,.chapter .csub::after{content:none}
+.chapter .ctime{font-size:.8rem;color:var(--muted);letter-spacing:.06em;margin-bottom:2.2rem}
+.chapter h4{font-size:1.08em;font-weight:700;margin:2.6rem 0 1rem}
+.chapter p{line-height:1.95}
+.ph{margin:2rem 0}
+.ph img{display:block;width:100%;height:auto;border-radius:8px;background:var(--line)}
+.ph.two{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.ph.two img{aspect-ratio:3/4;object-fit:cover}
+.ph.two.wide img{aspect-ratio:4/3}
+.ph figcaption{grid-column:1/-1;font-size:.8rem;color:var(--muted);margin-top:.55rem;line-height:1.6}
+.vid{margin:2.2rem 0;background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.vid video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+.vid figcaption{padding:.75rem 1rem;font-size:.8rem;color:var(--muted);line-height:1.6}
+.vid figcaption strong{color:var(--accent);display:block;font-size:.86rem;margin-bottom:.15rem}
+.talk{margin:1.6rem 0;padding:.9rem 1.1rem;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:.95em;line-height:1.85}
+.ts{display:inline-block;font-size:.68em;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 .35em;margin-left:.3em;line-height:1.6;vertical-align:.12em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.yt{display:flex;gap:1rem;align-items:center;margin:1rem 0;padding:.7rem;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);text-decoration:none}
+.yt:hover{border-color:var(--accent)}
+.yt-thumb{position:relative;flex:0 0 42%;max-width:240px;aspect-ratio:16/9;overflow:hidden;border-radius:6px;background:#000}
+.yt-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.yt-play{position:absolute;inset:0;margin:auto;width:44px;height:30px;border-radius:8px;background:#e62117;color:#fff;font-size:.8rem;display:flex;align-items:center;justify-content:center}
+.yt-text{display:flex;flex-direction:column;gap:.2rem;font-size:.86rem;line-height:1.5;color:var(--ink-soft);min-width:0}
+.yt-text strong{font-size:1rem;color:var(--ink)}
+.yt-url{font-size:.74rem;color:var(--accent);overflow-wrap:anywhere}
+@media print{.yt-url{color:#111}}
+.interlude{position:relative;margin:2.5rem 0 0;height:72svh;min-height:300px;max-height:760px;overflow:hidden;background:#0b2230}
+.interlude img{display:block;width:100%;height:100%;object-fit:cover}
+.interlude::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,22,32,0) 60%,rgba(6,22,32,.55))}
+.interlude figcaption{position:absolute;left:0;right:0;bottom:1.1rem;z-index:1;text-align:center;color:#e9f3f6;font-size:.78rem;letter-spacing:.08em;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+@media print{.interlude{height:auto;max-height:none}.interlude::after{display:none}}
+.print-poster{display:none}
+.editor-note{font-size:.85rem;color:var(--muted);padding:1.2rem 0;border-top:1px solid var(--line)}
+button:focus-visible,a:focus-visible,video:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+@media(max-width:520px){.chapter{padding:3rem 1.1rem 1rem}.book-toc{padding:3.5rem 1.1rem 2rem}.cover.text{padding:3rem 1.3rem}.cover .cover-title{font-size:2.7rem}.ph.two{gap:.4rem}}
+@media print{.cover-start,.cover-note{display:none}.cover.text{background:#fff!important;min-height:70vh}.cover .cover-title,.cover .cover-sub{color:#111}.vid video{display:none}.print-poster{display:block;width:100%}.vid,.ph{break-inside:avoid}.chapter h4{break-after:avoid}}
+
+.chapter .steps-list{margin:1.4rem 0;padding-left:1.5rem;line-height:1.9}
+.chapter .steps-list li{margin-bottom:.7rem;padding-left:.2rem}
+.chapter .steps-list li::marker{color:var(--accent);font-weight:700}
+
+/* ── 권유 상자 · 잠금 화면 (@cta / @lock) ─────────────
+   프로젝트 자료/book.css 가 있으면 그쪽 값이 쓰인다. */
+.cta,.lock{margin:3.4rem 0 1rem;padding:2.4rem 1.9rem;border-radius:12px;text-align:center;
+  background:#23262a;color:#fff}
+.cta h4,.lock h4{color:#fff;margin:0 0 .9rem;font-size:1.22rem;line-height:1.45}
+.cta p,.lock p{color:rgba(255,255,255,.80);margin:0 auto;max-width:27em;font-size:.95rem;line-height:1.85}
+.cta-btn{display:inline-block;margin-top:1.8rem;padding:.92rem 1.9rem;border-radius:9px;
+  background:#fff;color:#23262a;font-weight:800;font-size:.97rem;text-decoration:none}
+.lock{position:relative;margin-top:0}
+.lock::before{content:"";position:absolute;left:0;right:0;top:-9rem;height:9rem;
+  background:linear-gradient(180deg,rgba(255,255,255,0),var(--surface) 72%);pointer-events:none}
+.lock-ico{display:inline-grid;place-items:center;width:52px;height:52px;margin-bottom:1.2rem;
+  border-radius:50%;background:rgba(255,255,255,.10);color:#dfe4e7}
+/* 테마: journal — 웨딩 저널 무드. project.json "theme": "journal" 이면 book.css 뒤에 붙는다.
+   사진은 자르지 않는다(원본 비율). 배치는 원고의 @gallery 로 정한다. */
+:root{--bg:#f4f1ec;--surface:#fbf9f5;--ink:#2f2c29;--ink-soft:#4a4642;--muted:#8d8780;--line:#ddd5c9;--accent:#8a6f55;--accent-soft:#ebe5db;--pad:1.3rem}
+html[data-theme="dark"]{--bg:#1c1a18;--surface:#24211e;--ink:#ece6dc;--ink-soft:#d2cbc0;--muted:#a0978c;--line:#3a3530;--accent:#c8ad8f;--accent-soft:#2a2622}
+body{background:var(--bg);font-family:"Noto Serif KR",BookTitle,serif;font-weight:300}
+.chapter p{line-height:2;color:var(--ink-soft)}
+.chapter .cnum{font-family:"Cormorant Garamond",serif;font-size:.72rem;letter-spacing:.45em;color:var(--muted)}
+.chapter h3{border:0;padding:0;font-family:"Noto Serif KR",BookTitle,serif;font-weight:300;letter-spacing:.28em}
+.chapter .ctime{font-size:.8rem;color:var(--muted);letter-spacing:.06em;margin-bottom:2rem}
+
+/* 표지 */
+.cover.text{background:linear-gradient(180deg,rgba(30,28,26,.05) 0%,rgba(30,28,26,.12) 40%,rgba(30,28,26,.6) 100%),url(img/c99a79312b09.jpg) center/cover no-repeat,#3b3631}
+.cover .cover-kick{font-family:"Cormorant Garamond",serif;letter-spacing:.45em;color:#efe8de;font-size:.8rem}
+.cover .cover-title{font-family:"Noto Serif KR",BookTitle,serif;font-weight:300;letter-spacing:.45em}
+.cover .cover-rule{background:#efe8de}.cover .cover-sub{color:#f3eee7}.cover-note{color:#e6ddd1}.cover-start{border-color:#efe8de}
+
+/* 장 첫 화면 */
+.has-opener>.opener{position:relative;margin:-2.9rem calc(-1 * var(--pad)) 1.4rem}
+.has-opener>.opener img{display:block;width:100%;height:auto}
+.has-opener>.opener .ov{position:absolute;left:0;right:0;bottom:0;padding:5rem 1.2rem 1.6rem;text-align:center;color:#fff;background:linear-gradient(transparent,rgba(30,28,26,.5))}
+.opener .sc{font-family:"Pinyon Script",cursive;font-size:clamp(2rem,7vw,2.8rem);line-height:1;margin-bottom:.3rem}
+.opener h3{color:#fff;font-size:clamp(1.3rem,4.6vw,1.7rem);margin:.2rem 0 .5rem;letter-spacing:.5em;padding-left:.5em}
+.opener .dt{font-size:.8rem;letter-spacing:.2em;color:#f1ece4}
+
+/* 소제목: 세 가지를 번갈아 */
+.chapter h4.sh{position:relative;margin:3.2rem 0 1.3rem;font-weight:400;font-size:1.28rem;letter-spacing:.05em;color:var(--ink)}
+.sh .rn{display:block;font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:400;font-size:1.05rem;color:var(--muted)}
+.chapter h4.sh.s0{margin-left:calc(-1 * var(--pad));margin-right:calc(-1 * var(--pad));padding:2.8rem var(--pad) 1.6rem;background-size:cover;background-position:center}
+html[data-theme="dark"] .chapter h4.sh.s0{box-shadow:inset 0 0 0 999px rgba(28,26,24,.8)}
+.sh.s1 .rn{font-style:normal;font-weight:300;font-size:2.8rem;line-height:1;color:var(--line);margin-bottom:-.2rem}
+.chapter h4.sh.s2{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:1.1rem}
+.sh.s2 .rn{order:2}
+
+/* 사진 묶음 (@gallery) — 자르지 않음 */
+.g{margin:2.1rem 0}
+.g img{display:block;width:100%;height:auto}
+.g figcaption{font-size:.78rem;color:var(--muted);letter-spacing:.05em;line-height:1.65;margin-top:.55rem}
+.g-pair .gi{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.g-grid .gi{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
+.g-strip .gi{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#2b2926;padding:8px 4px}
+.g-strip .fr{position:relative}
+.g-strip b{position:absolute;left:6px;top:2px;font:400 .78rem "Cormorant Garamond",serif;color:#fff}
+.g-contact{background:var(--accent-soft);padding:1rem 1rem .9rem}
+.g-contact .ch{display:flex;justify-content:space-between;font:400 .7rem "Cormorant Garamond",serif;letter-spacing:.3em;color:var(--muted);margin-bottom:.6rem}
+.g-contact .gi{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.g-contact b{display:block;font:400 .7rem "Cormorant Garamond",serif;color:var(--muted);margin-top:2px}
+.g-mosaic .gi{display:grid;grid-template-columns:2fr 1fr;gap:6px}
+.g-mosaic .a{grid-row:span 2;height:100%;object-fit:cover}
+.g-hero{padding:1.4rem 11% .6rem;text-align:center}
+.g-hero figcaption{font-style:italic}
+.g-full,.g-textover{margin-left:calc(-1 * var(--pad));margin-right:calc(-1 * var(--pad))}
+.g-full figcaption{padding:0 var(--pad)}
+.g-textover{position:relative}
+.g-textover .t{position:absolute;left:0;right:0;bottom:0;padding:3rem var(--pad) 1rem;color:#fff;font-size:1.3rem;letter-spacing:.3em;background:linear-gradient(transparent,rgba(0,0,0,.4))}
+.g-split{display:grid;grid-template-columns:1.4fr 1fr;gap:1rem;align-items:end}
+.g-split figcaption{margin:0 0 .3rem}
+.g-stack .a{width:76%}
+.g-stack .b{position:relative;width:56%;margin:-12% 0 0 auto;border:6px solid var(--bg)}
+.g-overlap .gi{position:relative;padding-bottom:9%}
+.g-overlap .a{width:80%}
+.g-overlap .b{position:absolute;right:0;bottom:0;width:44%;border:6px solid var(--bg)}
+.g-cluster{display:grid;grid-template-columns:32% 1fr;gap:.9rem;align-items:start}
+.g-cluster figcaption{margin:0;padding-top:.3rem}
+.g-cluster .gi{position:relative;padding-bottom:98%}
+.g-cluster img{position:absolute;border:5px solid var(--surface);box-shadow:0 2px 8px rgba(0,0,0,.15);box-sizing:border-box}
+.g-cluster .a{right:0;top:0;width:86%}
+.g-cluster .b{left:0;top:46%;width:70%}
+.ph img{border-radius:0}
+
+/* 인용: 사진 위 흰 글씨 */
+.chapter .talk{border-left:1px solid var(--line);background:transparent;border-radius:0}
+.chapter .talk.qbg{margin:2.4rem calc(-1 * var(--pad));padding:3.4rem 1.6rem 3rem;border:0;background-size:cover;background-position:center;color:#fff;text-align:center}
+.qbg p{margin:0;font-size:1.1rem;line-height:1.8;color:#fff;letter-spacing:.03em}
+.qbg .qw{display:block;font-family:"Pinyon Script",cursive;font-size:2.6rem;line-height:1;color:rgba(255,255,255,.8);margin-bottom:-.2rem}
+.qbg .ts{color:rgba(255,255,255,.78);border-color:rgba(255,255,255,.35)}
+
+/* 영상: 사진 액자처럼 */
+.chapter .vid{border:1px solid var(--line);border-radius:0;background:var(--surface);padding:6px}
+.chapter .vid video{aspect-ratio:4/3}
+.chapter .vid figcaption{padding:.6rem .4rem .2rem;font-size:.75rem}
+.chapter .vid figcaption strong{color:var(--ink-soft);font-weight:400;letter-spacing:.04em}
+.chapter .vid figcaption strong::before{content:"FILM";font-family:"Cormorant Garamond",serif;letter-spacing:.35em;color:var(--muted);margin-right:.6rem;font-size:.72rem}
+
+@media(max-width:520px){:root{--pad:1.1rem}.g-hero{padding:1rem 6% .4rem}.g-split{grid-template-columns:1.3fr 1fr;gap:.7rem}}
+@media print{.chapter h4.sh.s0,.chapter .talk.qbg{background:none!important;color:inherit}.qbg p{color:#111}.g-full,.g-textover,.has-opener>.opener{margin-left:0;margin-right:0}}
+
+/* 장 시작 페이지 (@lead): 종이 카드 + 로마숫자·제목·날짜·짧은 글 + 사진이 종이에 스며듦 + 모서리 장식 */
+:root{--paper:#efe7d9;--paper-edge:rgba(110,80,45,.14)}
+html[data-theme="dark"]{--paper:#2a2622;--paper-edge:rgba(0,0,0,.35)}
+.has-cstart>.cstart{position:relative;display:flex;flex-direction:column;margin:-2.9rem calc(-1 * var(--pad)) 1.6rem;padding:3.2rem 1.7rem 2.2rem;overflow:hidden;
+  background-color:var(--paper);background-image:radial-gradient(ellipse at center,transparent 55%,var(--paper-edge) 100%),url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxODAnIGhlaWdodD0nMTgwJz48ZmlsdGVyIGlkPSduJz48ZmVUdXJidWxlbmNlIHR5cGU9J2ZyYWN0YWxOb2lzZScgYmFzZUZyZXF1ZW5jeT0nLjgnIG51bU9jdGF2ZXM9JzMnIHN0aXRjaFRpbGVzPSdzdGl0Y2gnLz48ZmVDb2xvck1hdHJpeCB2YWx1ZXM9JzAgMCAwIDAgLjQgIDAgMCAwIDAgLjMyICAwIDAgMCAwIC4yMiAgMCAwIDAgLjEzIDAnLz48L2ZpbHRlcj48cmVjdCB3aWR0aD0nMTAwJScgaGVpZ2h0PScxMDAlJyBmaWx0ZXI9J3VybCgjbiknLz48L3N2Zz4=")}
+.cstart .ctext{order:1;position:relative;z-index:2}
+.cstart .cimg{order:2;margin-top:1.8rem;position:relative;z-index:1}
+.cstart .cimg img{display:block;width:100%;height:auto;-webkit-mask-image:radial-gradient(ellipse 78% 78% at center,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 78% 78% at center,#000 62%,transparent 100%)}
+.cstart .orn{position:absolute;top:-12px;right:-16px;width:46%;max-width:250px;opacity:.6;mix-blend-mode:multiply;pointer-events:none;z-index:1}
+html[data-theme="dark"] .cstart .orn{mix-blend-mode:normal;opacity:.22}
+.cstart .rn{font-family:"Cormorant Garamond",serif;font-size:1.7rem;color:var(--muted);line-height:1}
+.chapter .cstart h3{font-family:"Nanum Myeongjo",BookTitle,serif;font-weight:800;font-size:clamp(2.1rem,8.5vw,2.8rem);letter-spacing:.04em;color:var(--ink);margin:.35rem 0 .6rem;padding:0;border:0;line-height:1.25}
+.cstart .dt{font-family:"Nanum Myeongjo",BookTitle,serif;font-size:.95rem;color:var(--muted);letter-spacing:.06em;padding-bottom:1rem;border-bottom:1px solid var(--line);margin-bottom:1.1rem;max-width:22rem}
+.cstart .ln{font-family:"Nanum Myeongjo",BookTitle,serif;font-size:1.02rem;line-height:2.05;color:var(--ink-soft)}
+.cstart .ln .ts{display:none}
+/* bleed: 사진이 카드 아래 끝까지, 위쪽이 종이에 스며듦 */
+.cs-bleed{padding-bottom:0!important}
+.cs-bleed .cimg{margin:1.6rem -1.7rem 0}
+.cs-bleed .cimg img{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 32%);mask-image:linear-gradient(to bottom,transparent 0,#000 32%)}
+/* side: 사진이 오른쪽에서 스며듦, 글은 왼쪽 */
+.cs-side{min-height:min(96vw,500px)}
+.cs-side .cimg{position:absolute;right:0;top:0;width:84%;margin:0}
+.cs-side .cimg img{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 42%),linear-gradient(to bottom,#000 70%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 42%),linear-gradient(to bottom,#000 70%,transparent 100%);mask-composite:intersect}
+.cs-side .ctext{max-width:64%;margin-top:auto}
+.cs-side .ctext::before{content:"";position:absolute;inset:-1rem -1.4rem -1rem -1.7rem;background:linear-gradient(to right,var(--paper) 70%,transparent);z-index:-1}
+.has-cstart>.ctime{font-size:.8rem;color:var(--muted);letter-spacing:.06em;margin-bottom:2rem}
+@media(min-width:700px){.cs-side{min-height:420px}.cs-side .ctext{max-width:48%}}
+@media print{.has-cstart>.cstart{margin-left:0;margin-right:0}}
+
+.cstart .tail{font-family:"Nanum Myeongjo",BookTitle,serif;font-size:.92rem;line-height:1.9;color:var(--muted);text-align:right;margin-top:1.2rem}
+
+/* 표지(journal): 종이 바탕 위 큰 제목, 사진은 아래에서 종이로 스며듦 (사진은 자르지 않음) */
+.cover.text{justify-content:flex-start;padding-top:12svh;color:var(--ink);
+  background:linear-gradient(to bottom,var(--paper) 0%,var(--paper) 34%,transparent 64%),
+             linear-gradient(to right,var(--paper) 0%,transparent 14%,transparent 86%,var(--paper) 100%),
+             url(img/c99a79312b09.jpg) center bottom/min(100%,820px) auto no-repeat,var(--paper)}
+.cover .cover-kick{color:var(--muted);text-shadow:none}
+.cover .cover-title{color:var(--ink);font-family:"Nanum Myeongjo",BookTitle,serif;font-weight:800;font-size:clamp(3.4rem,15vw,5.2rem);letter-spacing:.12em;text-shadow:none}
+.cover .cover-rule{background:var(--line)}
+.cover .cover-sub{color:var(--ink-soft);font-family:"Nanum Myeongjo",BookTitle,serif;line-height:2;text-shadow:none}
+.cover-start{color:var(--ink);border-color:var(--ink-soft);text-shadow:none}
+.cover-note,.cover.text .scroll-hint{color:var(--muted)}
+/* 인트로: 사진을 꽉 채우고 위쪽 하늘에 글 */
+.intro-page{position:relative;max-width:var(--maxw);margin:0 auto;background:var(--paper);overflow:hidden}
+.intro-page .it{position:relative;z-index:2;padding:4.2rem 1.7rem 0}
+.intro-page .big{font-family:"Nanum Myeongjo",BookTitle,serif;font-weight:700;font-size:clamp(1.35rem,5.6vw,1.75rem);line-height:1.75;color:var(--ink);margin:0 0 1.4rem}
+.intro-page p{font-family:"Nanum Myeongjo",BookTitle,serif;font-size:1.02rem;line-height:2.05;color:var(--ink-soft);margin:0}
+.intro-page img{display:block;width:100%;height:auto;margin-top:-18%;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 38%);mask-image:linear-gradient(to bottom,transparent 0,#000 38%)}
+.cover.text{align-items:flex-start;text-align:left;padding-left:max(2rem,8vw);padding-right:2rem}
+.cover .cover-rule{margin-left:0}
+.cover .cover-note,.cover.text .scroll-hint{display:none}
+.intro-page .it{padding-bottom:.5rem}
+.intro-page img{margin-top:-6%;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 42%),linear-gradient(to right,transparent 0,#000 7%,#000 93%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to bottom,transparent 0,#000 42%),linear-gradient(to right,transparent 0,#000 7%,#000 93%,transparent 100%);mask-composite:intersect}
+.cover .cover-sub{text-align:left;margin-left:0;margin-right:0;max-width:none}
+.intro-page img{width:106%;max-width:none;margin-left:-3%;-webkit-mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.35) 18%,#000 46%);mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.35) 18%,#000 46%);-webkit-mask-composite:initial;mask-composite:initial}
+/* 표지 v2: 사진을 배경으로 꽉 채우고 글 쪽만 종이색으로 스며듦 */
+:root{--paper-rgb:239,231,217}
+html[data-theme="dark"]{--paper-rgb:42,38,34}
+.cover.text{justify-content:center;padding-top:0;
+  background:linear-gradient(90deg,rgba(var(--paper-rgb),1) 0%,rgba(var(--paper-rgb),.94) 24%,rgba(var(--paper-rgb),.55) 42%,rgba(var(--paper-rgb),0) 62%),
+             linear-gradient(to top,rgba(var(--paper-rgb),.35),rgba(var(--paper-rgb),0) 30%),
+             url(img/c99a79312b09.jpg) 62% 38%/cover no-repeat,var(--paper)}
+@media (max-width:700px){
+  .cover.text{justify-content:flex-start;padding-top:13svh;
+    background:linear-gradient(to bottom,rgba(var(--paper-rgb),1) 0%,rgba(var(--paper-rgb),.96) 36%,rgba(var(--paper-rgb),.4) 52%,rgba(var(--paper-rgb),0) 66%),
+               url(img/c99a79312b09.jpg) 52% 100%/auto 66% no-repeat,var(--paper)}}
+/* 표지 v3 */
+.cover.text{background:linear-gradient(90deg,rgba(var(--paper-rgb),1) 0%,rgba(var(--paper-rgb),1) 30%,rgba(var(--paper-rgb),.7) 40%,rgba(var(--paper-rgb),0) 52%),
+             url(img/c99a79312b09.jpg) right center/auto 100% no-repeat,var(--paper)}
+@media (max-width:700px){
+  .cover.text{padding-top:7svh;
+    background:linear-gradient(to bottom,rgba(var(--paper-rgb),1) 0%,rgba(var(--paper-rgb),1) 58%,rgba(var(--paper-rgb),.55) 63%,rgba(var(--paper-rgb),0) 72%),
+               url(img/c99a79312b09.jpg) 50% 100%/auto 44% no-repeat,var(--paper)}
+  .cover .cover-title{font-size:clamp(3rem,14vw,4.4rem);margin:.4rem 0}
+  .cover .cover-sub{line-height:1.8}
+  .cover-start{margin:1.2rem 0}}
+/* 표지 v4: PC도 휴대폰처럼 본문 폭 한 줄로. 사진을 표지 전체 배경으로, 위쪽을 어둡게 해 흰 글씨 */
+.cover.text,@media (max-width:700px){}
+.cover.text{max-width:var(--maxw);margin:0 auto;box-sizing:border-box;justify-content:flex-start;align-items:flex-start;text-align:left;
+  min-height:calc(100svh - 54px);padding:12svh 2rem 3rem;color:#fff;
+  background:linear-gradient(to bottom,rgba(20,12,8,.62) 0%,rgba(20,12,8,.18) 46%,rgba(20,12,8,0) 64%,rgba(20,12,8,.25) 100%),url(img/c99a79312b09.jpg) 50% 50%/cover no-repeat,#3b2a20}
+@media (max-width:700px){.cover.text{padding-top:10svh;background:linear-gradient(to bottom,rgba(20,12,8,.62) 0%,rgba(20,12,8,.18) 46%,rgba(20,12,8,0) 64%,rgba(20,12,8,.25) 100%),url(img/c99a79312b09.jpg) 50% 50%/cover no-repeat,#3b2a20}}
+.cover .cover-kick{color:#f3d6b6}
+.cover .cover-title,.cover .cover-sub,.cover-start{color:#fff3e6;border-color:#f3d6b6;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+.cover .cover-rule{background:#f3d6b6}
+/* 장 사이 사진도 본문 폭 */
+.interlude{max-width:var(--maxw);margin-left:auto;margin-right:auto}
+.cover.text{background-size:auto,auto 110%!important;background-position:0 0,50% 50%!important}
+
+/* 엮은이의 말 (@preface) */
+.preface{max-width:var(--maxw);margin:0 auto;padding:4.5rem 1.4rem 4rem;border-bottom:1px solid var(--line)}
+.preface .pf-k{font:400 .72rem "Cormorant Garamond",serif;letter-spacing:.45em;color:var(--muted)}
+.preface h2{font:700 1.65rem/1.4 "Nanum Myeongjo",serif;margin:.5rem 0 2.4rem;color:var(--ink)}
+.preface .pf-part{margin-bottom:2.6rem}
+.preface .pf-n{display:block;font:italic 400 1.15rem "Cormorant Garamond",serif;color:var(--muted);margin-bottom:.6rem}
+.preface p{margin:0 0 1.1rem;line-height:2}
+.preface .pf-q{font-family:"Nanum Myeongjo",serif;font-weight:700;font-size:1.12em;text-align:center;margin:1.8rem 0;color:var(--ink)}
+.preface .pf-sign{text-align:right;font-size:.88em;color:var(--muted);margin-top:2.4rem}
+
+.chapter.ghost>*:not(.cta):not(.chnav){filter:blur(5px);opacity:.75;user-select:none;pointer-events:none}.chapter.ghost .chnav{display:none}.blank{margin:2.2rem 0;background:repeating-linear-gradient(135deg,rgba(120,110,95,.10) 0 2px,transparent 2px 9px),rgba(120,110,95,.08)}.blank.ph{aspect-ratio:4/3}.blank.vid{aspect-ratio:16/9;background-color:rgba(40,36,30,.22)}.chapter .lock,.chapter .cta{margin:3rem 0 1rem;padding:2.6rem 1.6rem;text-align:center;border-radius:0;background:var(--paper,var(--surface,#faf8f3));color:var(--ink,#2b2a27);border-top:1px solid var(--line,#d9d2c4);border-bottom:1px solid var(--line,#d9d2c4)}.chapter .lock::before{display:none}.chapter .lock h4,.chapter .cta h4{color:var(--ink,#2b2a27);font-size:1.15rem;margin:0 0 .7rem;background:none}.chapter .lock p,.chapter .cta p{color:var(--muted,#8b877e);font-size:.93rem;line-height:1.8;margin:0 auto;max-width:26em;text-indent:0}.lock-ico{display:inline-grid;place-items:center;width:46px;height:46px;margin-bottom:1rem;border-radius:50%;border:1px solid var(--line,#d9d2c4);color:var(--muted,#8b877e);background:none}.chapter .cta-btn{display:inline-block;margin-top:1.4rem;padding:.8rem 1.8rem;background:#8a8c76;color:#fff;font-weight:600;font-size:.92rem;text-decoration:none;border-radius:999px}.toc a.locked,.bt-part li.locked>a{opacity:.55}.modebtn{width:auto;padding:0 .7rem;font-size:.78rem;text-decoration:none;white-space:nowrap}</style></head><body>
+<div id="progress"></div><header class="topbar"><button class="iconbtn" id="menuBtn" aria-label="목차">☰</button><span class="tb-title">인연</span><span class="spacer"></span><a class="iconbtn modebtn" href="flip/">책으로 보기</a><button class="iconbtn" id="searchBtn" aria-label="본문 검색">⌕</button><button class="iconbtn sm" id="fsDown" aria-label="글자 작게">A−</button><button class="iconbtn sm" id="fsUp" aria-label="글자 크게">A+</button><button class="iconbtn" id="themeBtn" aria-label="화면 테마 변경">☾</button></header>
+<div class="backdrop" id="backdrop"></div><nav class="drawer" id="drawer" aria-label="전자책 목차"><div class="dhead"><b>차례</b><button class="iconbtn sm" id="closeBtn" aria-label="목차 닫기">✕</button></div><div class="dtools"><button class="dtool" id="dlPdf">인쇄 / PDF</button><a class="dtool" id="dlHtml" href="#" download="가족비디오_1990년대_전자책.html">파일 저장</a></div><div class="toc"><div class="part-t">1990년대</div><a href="#toc"><span class="n">―</span><span>전체 차례</span></a><a class="" href="#ch-0"><span class="n">00</span><span>결혼식</span></a><a class="locked" href="#ch-1"><span class="n">01</span><span>신혼여행, 제주</span></a><a class="locked" href="#ch-2"><span class="n">02</span><span>도현</span></a><a class="locked" href="#ch-3"><span class="n">03</span><span>옥현</span></a></div></nav>
+<div class="search-overlay" id="searchOverlay"><div class="search-box"><div class="search-head"><span class="search-ico">⌕</span><input id="searchInput" type="search" aria-label="본문 검색어" placeholder="단어·대화 검색…" autocomplete="off"><button class="iconbtn sm" id="searchCloseBtn" aria-label="검색 닫기">✕</button></div><div class="search-results" id="searchResults"></div></div></div>
+<main><section class="cover text"><div class="cover-kick">FAMILY VIDEO · 1990s</div><h1 class="cover-title">인연</h1><div class="cover-rule"></div><div class="cover-sub">1992 – 1996<br><br>두 사람에서<br>네 사람이 되기까지</div><a class="cover-start" href="#toc">차례부터 읽기 ↓</a><div class="cover-note">1990년대 · 가족 비디오</div><div class="scroll-hint">아래로 스크롤 ↓</div></section>
+<section class="preface"><div class="pf-in"><div class="pf-k">PREFACE</div><h2>엮은이의 말</h2><div class="pf-part"><span class="pf-n">1</span><p>이 테이프들은 30년 넘게 집에 있었다. 2016년에 파일로 옮겨 두었지만, 세 시간이 넘는 영상을 처음부터 끝까지 다시 볼 일은 없었다. 그러다 이번에 처음으로, 네 개의 테이프를 장면 하나하나 멈춰 가며 끝까지 다시 보았다.</p><p class="pf-q">“내가 모르는 시간이었다.”</p><p>결혼식과 신혼여행은 내가 태어나기 전의 일이고, 형과 나의 첫돌은 기억에 없다. 화면 속에는 내가 아는 엄마와 아빠가 아니라, 이제 막 부부가 된 두 사람이 있었다. 하객들 사이에서 웃는 신랑과 신부, 제주 바닷가를 나란히 걷는 두 사람. 그 두 사람이 엄마와 아빠가 되어 가는 네 해가 테이프 안에 고스란히 남아 있었다.</p></div><div class="pf-part"><span class="pf-n">2</span><p>처음에는 이 영상들을 그저 오래된 가족 기록이라고 생각했다. 하지만 다시 보면서 알게 되었다. 이것은 한 편의 인연에 관한 이야기라는 것을.</p><p class="pf-q">“서로 모르던 두 사람이 만나, 인연이 되었다.”</p><p>그 인연으로 한 아이가 태어났고, 또 한 아이가 태어났다. 두 사람은 네 사람이 되었다. 누군가에게는 평범한 결혼식이고 흔한 돌잔치일지 모른다. 하지만 그 평범한 시간 하나하나가 모여 지금의 우리 가족이 되었다. 그 시간이 얼마나 아름다운 것이었는지, 테이프를 다시 보며 알았다. 그래서 이 시간을 기억으로 남기고 싶었다. 이 책의 제목이 「인연」인 것도 그 때문이다.</p><p>한 가지만은 지키려고 했다. 따옴표 안의 말은 모두 그날 실제로 녹음된 말이고, 영상에 없는 일은 쓰지 않았다. 그날의 화면과 목소리를 있는 그대로 남기고 싶었다.</p></div><div class="pf-part"><span class="pf-n">3</span><p>이 글을 쓰는 지금은 2026년이다. 이 책을 펼치는 사람은 엄마와 아빠일 수도 있고, 형일 수도 있고, 먼 훗날의 우리 가족 누군가일 수도 있다.</p><p>하지만 언제 펼치든 상관없다. 이 책에는 1992년 초여름부터 1996년 이른 봄까지, 두 사람이 네 사람이 되어 가던 시간이 담겨 있다. 두 사람이 서로의 인연이 되어 준 덕분에 형과 내가 있고, 나는 이 책을 엮을 수 있었다. 그 시간을 살아 준 두 분께 깊이 감사드린다.</p><p>이 책을 펼치는 순간, 두 사람이 네 사람이 되어 가던 그 시절로 잠시 돌아갈 수 있기를 바란다.</p><p>어머니, 아버지. 감사합니다.</p></div><p class="pf-sign">2026. 10. 19. 마지막 편집을 하며..</p></div></section><section class="intro-page"><div class="it"><p class="big">1992년 6월 13일,<br>두 사람이 결혼했다.</p><p>그리고 서로의 곁에서<br>걷고, 웃고, 때로는 넘어지면서<br>두 아이의 엄마와 아빠가 되었다.</p></div><img src="img/3803a0cd743d.jpg" width="640" height="480" alt=""></section><section class="prologue" id="intro"><div class="pro-kick">HOW TO READ</div><h2 class="pro-title">이 책에 대하여</h2><p>1992년 초여름에서 1996년 이른 봄까지. 한 남자와 한 여자가 부부가 되고, 두 아이의 부모가 되기까지의 네 해를, 그때 남겨 둔 화면과 목소리로 따라간다.</p><p class="editor-note">따옴표 안의 말은 그날 실제로 녹음된 말이고, 옆의 작은 꼬리표<span class="ts" title="축결혼.wmv · 51:52">축결혼 51:52</span>는 그 말이 담긴 영상과 위치다. 음성인식으로 받아 적어 잘못 들린 말이 있을 수 있고, 아이 이름이 &#x27;도연&#x27;처럼 들린 곳은 &#x27;도현&#x27;으로 바로잡았다. 영상에 없는 일은 쓰지 않았다. 영상은 「영상」 폴더에 있어서 이 파일과 같은 곳에 두어야 재생된다.</p></section>
+<section class="book-toc" id="toc"><div class="bt-kick">CONTENTS</div><h2 class="bt-title">차례</h2><div class="bt-part"><div class="bt-pnum">결혼 → 제주 → 도현 → 옥현</div><div class="bt-ptitle">테이프 네 개</div><ol><li class=""><a href="#ch-0"><span class="n">00</span><span>결혼식</span></a></li><li class="locked"><a href="#ch-1"><span class="n">01</span><span>신혼여행, 제주</span></a></li><li class="locked"><a href="#ch-2"><span class="n">02</span><span>도현</span></a></li><li class="locked"><a href="#ch-3"><span class="n">03</span><span>옥현</span></a></li></ol></div></section>
+<article class="chapter has-cstart" id="ch-0"><section class="cstart cs-bottom"><img class="orn" src="img/83cf1f264750.png" alt=""><div class="cimg"><img src="img/08ad9d04a047.jpg" width="640" height="480" alt=""></div><div class="ctext"><div class="rn">I.</div><h3>결혼식</h3><div class="dt">1992년 6월 13일</div><div class="ln">많은 사람들이 모인 자리에서<br>두 사람은 부부가 되었다.</div></div></section><div class="ctime">행복예식장 · 그리고 언덕 위 공원</div><h4 class="sh s0" id="s0-0"><span class="rn">i.</span>6월 13일</h4><p>1992년 6월 13일, 두 사람이 결혼했다.</p><p>그날 아침 예식장 로비는 일찍부터 붐볐다. 창가에 놓인 접수대에서는 양복 차림의 남자 둘이 나란히 앉아 방명록을 펼쳐 놓고 봉투를 받았다. 한 사람이 펜으로 이름을 적는 동안 다른 사람은 들어오는 손님에게 고개를 숙였다. 로비 한가운데에서는 반가운 얼굴들이 서로를 알아보고 허리를 굽혔다. 보랏빛 조끼를 입은 아주머니, 꽃무늬 블라우스를 입은 할머니, 한복을 차려입은 친척들이 한데 섞여 인사를 나눴다.</p><p>그는 회색 양복에 무늬 넥타이를 맸다. 짧게 다듬은 머리에, 손님을 맞을 때마다 쑥스러운 듯 웃었다. 신부 대기실 문 앞에는 사람들이 몰려 안을 들여다보았다.</p><p>신부 대기실 벽에는 커다란 열대 꽃무늬 그림이 걸려 있었다. 그 앞 의자에 그녀가 앉아 있었다. 진주와 레이스로 덮인 부푼 소매의 드레스, 반짝이는 왕관과 면사포, 귀 밑까지 늘어진 귀걸이. 그는 그녀 곁에 서서 손을 맞잡은 채 고개를 조금 숙이고 있었다. 친척들이 번갈아 들어와 그녀 옆에 서서 사진을 찍었다. 그가 꽃다발을 건네자, 그녀는 보랏빛 난초가 섞인 꽃다발을 무릎 위에 받쳐 들었다.</p><h4 class="sh s1" id="s0-1"><span class="rn">ii</span>행복예식장</h4><p>식장 입구에는 세로로 긴 흰 간판이 서 있었다. 행복예식장. 그 옆에는 붉은 꽃과 푸른 잎을 꽂은 커다란 꽃꽂이가 놓였다. 식장 안은 흰 벽과 금빛 장식, 학과 사슴이 새겨진 부조로 꾸며져 있었고, 단상 양쪽에서 촛대의 불빛이 흔들렸다. 붉은 영대를 걸친 주례가 단상에 섰다.</p><p>하객석은 빈자리 없이 찼다. 신랑이 먼저 단상 앞에 서서 흰 장갑 낀 손을 모았다. 이어 문이 열리고, 신부가 줄무늬 융단 위를 걸어 들어왔다. 양쪽 의자 끝에 선 아이들이 고개를 내밀었고, 하객들은 손뼉을 쳤다.</p><section class="lock"><span class="lock-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="10" width="16" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg></span><h4>여기부터는 잠겨 있습니다</h4><p>실제 책에는 이 뒤로 3개의 장이 더 이어집니다. 사진 198장과 영상 52개가 함께 담겨 있습니다.</p><a class="cta-btn" href="https://autobiography001.cafe24.com/#ask" target="_blank" rel="noopener">무료 제작 상담 신청</a></section><nav class="chnav" aria-label="장 이동"><a href="#toc"><span class="dir">차례</span><span class="t">처음으로</span></a><a class="next" href="#ch-1"><span class="dir">다음 →</span><span class="t">신혼여행, 제주</span></a></nav><hr class="divider"></article><article class="chapter has-cstart ghost" id="ch-1"><section class="cstart cs-bleed"><div class="ctext"><div class="rn">II.</div><h3>신혼여행, 제주</h3><div class="dt">1992년 6월 15일 ~ 16일</div><div class="ln">두 사람은 제주에서<br>함께 걷고, 웃고, 바라보았다.<br>낯선 풍경 속에서도<br>서로의 곁이 있었다.</div></div></section><div class="ctime">제주</div><h4 class="sh s0" id="s1-0"><span class="rn">i.</span>라터허버 버타아</h4><p>지기너 터비 하, 거 러후코 가허파 디히치.</p><p>퍼퍼니고 모구퍼처 가키러 투키어 추어루 지노어 오니마 디하이버. &quot;디이조지 기어파 로퍼커나. 너. 투투/우토&quot;. 차초 파투 파러푸어조 주 포누티거코 소미서.</p><div class="blank ph"></div><p>키 머고버 파라 호후피 자서 부추 루커머 서터하쿠 루바파두 히니러모기. 보 추디나 마호 투우소 커커 카어부 나모 디호디. 자두 티도 더지어 로 구가 다어 조더우 소부, 초 히카 바바모두 부부. 라버니 투리 거 수미노어 저추 가지지 추사주 마주 보 키어 구리니러터사.</p><div class="blank ph"></div><p>피비 오허푸무토 아로 노차 도두자차코파 터리 주코디 두키. 라시티, 우아 무부, 주오노 하호. 리 후후처코 누 추머파 가더무. 구디자포 호티기 누라 하주 너차기 리나호 자차호 사치노.</p><div class="blank ph"></div><h4 class="sh s1" id="s1-1"><span class="rn">ii</span>가루 무오</h4><p>추사노로 라머가 리수 거추추 다키 파추터. 쿠나지 수누 버거 러더 조아퍼 부이니모. 리퍼 코초바 추 보비파 피쿠호티 우치키바 이더 커부, 허오 파커 노마 수우고 차주커. 기보조 너지터주 로모거 포푸키.</p><div class="blank ph"></div><div class="blank ph"></div><div class="blank vid"></div><h4 class="sh s2" id="s1-2"><span class="rn">iii.</span>두 바어가</h4><p>누 도오바더 버치사 아투 지기추. 지 허수두 라후 포터 타오 추나거 누구포. 키누 로수고디 파시타 처이보 로보 코파무니이 조마기 다더치아카 코고니. 저무거 더보 파토 포구마, 초추 조치리 너하 오리리. 오투소 초허 허 투후 고후 구코 우카티 서너 도구포두.</p><div class="blank ph"></div><div class="blank ph"></div><p>호라 라후수로 소미 쿠무주 처하비포. 투바후서 타다 후너 주소 포지기 보너거버 티두 퍼모 리호호, 리차도치 이거 처커파 리라 이추치 미파처. 포로 가조 주허 보하 도오 보도초노. 거니두 바조 가오하 키기 머티루 시로노저거퍼. 두호가 부두푸 수미 카노 아이 수커터.</p><div class="blank ph"></div><div class="blank ph"></div><h4 class="sh s0" id="s1-3"><span class="rn">iv.</span>라마, 커타 자구</h4><p>터너호 허로루 라 초커두 카토리티노. 버라 티푸타버 바거거지 토바커 고티 누라푸나소커.</p><p>타미조리 거하무 나, 푸거차 러사 사부 로버 라치 도카 후치두히. 보다 퍼자나처 투누이 파두비. 호리두 퍼쿠 비타 푸투허고, 너리 피마다 이 바호너 시어로 더마파.</p><div class="blank ph"></div><div class="blank vid"></div><h4 class="sh s1" id="s1-4"><span class="rn">v</span>바추터커 피사나미 부토어</h4><p>조티푸 키파 코노 모오 가이추 시파차 다도차 호처처 사무노후. 라버조허, 자파치추, 바기피수. &quot;디투머 허서 서디어카라.&quot;{저히바라머처오 후소:소자}</p><p>다니하 저수 허로누 소이히바 두시비. 구 포라 쿠티카 치아, 터오 다로 초바 거조코 구아터카. 티모호무 처초 로투키소 시하 부조가 티미호 두구.</p><p class="talk">&quot;서조사러 퍼머 마버시 푸푸비포 시히라.&quot; — &quot;루초서리 하카시더 거미가쿠 고러.&quot; — &quot;토러서 노소 니차 파모디기 누사구 디머루키터 타미.&quot; {어부이치도미처 머오:가추}</p><p>자거 투서이두 나소호도자 커더더 누소고후 파거버 너카소 커누 허코오서 고오모이, &quot;니호보 푸마 후어&quot; 니커추이자 키서가 추모기푸.{기호사타디저터 너호:포투} 키라비 버저푸 &quot;하니러수시&quot; 코하도 토보시치.{수나디러호구도 포자:조디}</p><div class="blank ph"></div><div class="blank vid"></div><h4 class="sh s2" id="s1-5"><span class="rn">vi.</span>너거커 커부수</h4><p>터투커오미모커 러 초루두 우 티마쿠처 라커마호. 토바키치가푸 퍼 지머 라더 버기 모라마 마조코. 너가 이카 초아 보히 너더조사, 로보 거치 거호 처비 나주 모마.</p><p>구히파초 커타 주 호후누 모퍼허 포투퍼우고. 리지히 루구 코추 초 처포 자치두 루지주 노아추너디 시푸오우 머모아 푸다 파더시허 우기 히 어서 키보너 두커버 카어무카 이주.{자오거다주더티 아후:디지} 히허키 모더파. &quot;포가거거 초카토나 주 타 초쿠초?&quot; 노포카 퍼거피. &quot;보아.&quot;{무카소비카티다 누우:누투}</p><div class="blank ph"></div><div class="blank vid"></div><h4 class="sh s0" id="s1-6"><span class="rn">vii.</span>키피쿠포</h4><p>부타버 호러허 바라소 키더나미 하루무. 시너 하소디 리너 치 커토니. 피기추호푸도. 루 허아러 리루구 루지 지리티타 허토비수 나루 아푸 하버파 자저. 소노 기더누저 자주, 티오다 처 두히티지키 너소티미조.</p><p>미거하 히호노 치파 허키로. 푸버 주아모자 보터소도, 부무푸 피 파마 라코 조시고. 모어 버나누키 터히 로 거추조소 타더차 부더 무두자커.</p><div class="blank ph"></div><div class="blank ph"></div><h4 class="sh s1" id="s1-7"><span class="rn">viii</span>오보 오고</h4><p>오디쿠커퍼 어치기미우다 너나 누비하 초라터 기마어 포고 다지보. 라조자 구 자저쿠코 티미 더바두, 쿠다피러지루 호사버 시터어 루루 코자어. 파주 터호커 시도코 저구너.</p><div class="blank ph"></div><div class="blank vid"></div><p>더오타너우 우지코머니이 다모 이라누러. 허저소수 치코주 누타하파 무라자 도키 터포주, 소이자 더사후로 코나 소모노 초포 포터 저저 디피가. 저푸 모보타 아차 처포 저더 이이차터 러쿠터.</p><div class="blank ph"></div><h4 class="sh s2" id="s1-8"><span class="rn">ix.</span>누 러 루</h4><p>수호노 저우 러미지 라 이디차 두어 머파 토티버. 히코 자수 토타히, 초토키 부호포 추 다모 사구하. 커추 주가 푸모 다비호기, 라치시 주도 키서 쿠치 기쿠 하다. 터카 두히노카나 라허머거 두모자. 가초 나추처 기너누 더차 보호 퍼퍼이.</p><div class="blank ph"></div><div class="blank ph"></div><div class="blank vid"></div><h4 class="sh s0" id="s1-9"><span class="rn">x.</span>쿠디</h4><p>수조누 저, 보 니토고 주러 니투 라러호 바파 무무지 비차터 저버미 서서 두주퍼. 키 시서 &#x27;우리&#x27;토수니 호키허 코니 너 주티 쿠토투. &quot;두초너 후추 처더키 거마라바 마커타 머이바우 부디&quot; 자러저 루바 구 두쿠어 누어머기, 저두 거수퍼 치버디. &quot;피디 마토두…&quot;</p><div class="blank ph"></div><div class="blank vid"></div><p>서로토차보 시기추 후 루포 아우투처허사호.</p><div class="blank ph"></div><nav class="chnav" aria-label="장 이동"><a href="#ch-0"><span class="dir">← 이전</span><span class="t">결혼식</span></a><a class="next" href="#ch-2"><span class="dir">다음 →</span><span class="t">도현</span></a></nav><hr class="divider"></article><article class="chapter has-cstart ghost" id="ch-2"><section class="cstart cs-bottom"><div class="ctext"><div class="rn">III.</div><h3>도현</h3><div class="dt">1993년 3월 14일 · 첫 아이</div><div class="ln">아이가 태어나고,<br>두 사람은 엄마와 아빠가 되었다.<br>형이 첫돌을 맞은 날,<br>집 안은 사람들과 웃음으로 가득했다.</div></div></section><div class="ctime">집 · 그리고 시골길</div><h4 class="sh s0" id="s2-0"><span class="rn">i.</span>초 부부</h4><p>너 마더사두 도 다보도 구커. 호어미어서 부파 두미무비 치하부 니노커너러. 파자 이후조 나구마 수하누, 코리 하피터 파무로.</p><p>사기 리비처, 무거 조노포 조너 비우라두우 파가조 로시서소. 커 퍼무 저다 보쿠기 무퍼이이. &quot;소 코이다거&quot;. 부후 오 저치 더 시리자. &quot;피주바 노피히 기코 자사아수 바소파소기.&quot; 고카니 파루, 티수푸 더모저 나가무.</p><div class="blank ph"></div><h4 class="sh s1" id="s2-1"><span class="rn">ii</span>라어 두저</h4><p>허푸퍼 누 히 무오 터 후모 리무 노호피 카터. 주하피바리 주후푸저 토마커루 누아 두타 기우우 시히서. 자아 우아 푸노 치, 가부 초우피처너 라허 치포조 디루 포조기 추오누. 퍼카 파더커 다고 무오키 어기주.</p><p>미서 나키히 마머 도더조허 하투 노차로니 두로가 미카 후초초. 타후 미 로도자후 루 모러미 커디더 사머 바쿠 치도저머 미퍼도 파퍼로.</p><div class="blank ph"></div><div class="blank vid"></div><h4 class="sh s2" id="s2-2"><span class="rn">iii.</span>더더 노</h4><p>더머포 우 키소호 기누서 더파 키더하. 처비머 로우 거루 추초카 바더부두푸. 터초타 초처 도하조 누아두 머루무, 소서 수너니러 치파토 차디소디 니두더어코. 우러비 타자 리다 후노 코두추 모리비 모피지투 추타 비자더, 투처사 어무라 이 비터모 도서누시후어.</p><p>디라치호 가 푸허두 머라키 퍼바다허 도디 너저나. 티쿠더 지저투기 나나 비 사바파 우미리 수디가머 조타초 어니도러코어. 쿠코파 오지카 주시 두소푸쿠 루토오지 파토 후머히. 서포아 커고 히히히 푸추 아너 쿠수바초.</p><div class="blank ph"></div><div class="blank ph"></div><div class="blank vid"></div><h4 class="sh s0" id="s2-3"><span class="rn">iv.</span>서리 미저라</h4><p>소리두구 퍼지니후 바주 포쿠차. 자가 기루모 기카 주루다 주바거터 티비 노 기거 피자파 가추키바 거리디 파서치. 토노퍼 허 더커 타부비 호두보 저미포미 로디 서하 보허 노지, 구저무 토니 라구누처 저허피 가두 처후투누퍼. 아두 비 파오 리지 이니호 추포타 자러 너보 조두 서사비.</p><div class="blank ph"></div><div class="blank vid"></div><h4 class="sh s1" id="s2-4"><span class="rn">v</span>초모어 소버어</h4><p>쿠리 초 포피 저호카 푸거 나퍼소 마티보 수후우 초초 서모퍼 차바라. 노도수 타다 지서 저카가디티토 투사, 터리 우조 디머 머저바서 시파 후허포 소치. 다소리 이, 무거나두 버머파 코루조퍼오 루초이 호파 너호 피수호. 소토 버포퍼 비누버 두커토, 미아거 무투카 카호 치터다 서다 도지피.</p><div class="blank ph"></div><div class="blank vid"></div><h4 class="sh s2" id="s2-5"><span class="rn">vi.</span>라구우 소커 무러</h4><p>치리러 로조어 누키저 서 비 하 치머 수처시머로. 너포 포파라마하 로추 너두누 두고저 포서 하도카, 나로조 소 루보 추바디바 이조 초니 커조고 파커구 초소후차차. 카커미 너서마 미이키.</p><p>초호 허저미자커 히루소 피모 쿠코치 이호 보투비소파 더더 러버주. 러거라고니 이시퍼 코 거시 노처 호푸구. 라비후 로보치수지 루이 더바누어티, 루디저디아 수아시 이부 조미니.</p><div class="blank ph"></div><div class="blank ph"></div><div class="blank vid"></div><h4 class="sh s0" id="s2-6"><span class="rn">vii.</span>티니 리</h4><p>두히 나, 토키미 고커 푸비피 모티아. 가포니 티시 서다러 도 터더 이 추아 고수러퍼 토티러 시오 피모 루티 우노 다후라. 호 바티디 보키 하바카 서터 히 더 토어시, 구커 부나 자마보 모, 타비루, 사버 우토후, 처바나 비무 서시 부티 투우 다루파파나 도조. 토추토 미디푸 이두 다 타히다 토고다 피토 추서투. 부파추 라어 다티 거주 코비토퍼 도구더.</p><div class="blank ph"></div><div class="blank ph"></div><div class="blank vid"></div><h4 class="sh s1" id="s2-7"><span class="rn">viii</span>파무 가 쿠다</h4><p>미무모 저후퍼두 후이비. 노치파 라치자파 아포 다루허지 노기 자오구러 로모 가도루리퍼. 더미 쿠미 미루 퍼 히바 추 포소터키코 모 히아노차 무 보러다. 피거피 무허너 후자 가저 구포 기바치우 서버어키고. 사 누차니 로허 치저 니누 모오비 초리무. 도파 서 보구후 버카어 미너터 파푸 보무, 바러하 우 퍼고리 리쿠시초.</p><div class="blank ph"></div><div class="blank vid"></div><h4 class="sh s2" id="s2-8"><span class="rn">ix.</span>하키라 초모푸</h4><p>저후푸 라가노 치주 후 티구지 비저 시피서 모히 쿠커수. 머무구 비도더 거지 로타 모라 타마오. 부파비 차이 리다 버도이 푸루타러 고차히 퍼다더노버. 사푸타 기무조. &quot;저리주 히푸소.&quot;{로피 하고:호로} 소티 파 가누부 구 머도다 토자 차루서우.</p><div class="blank ph"></div><div class="blank vid"></div><h4 class="sh s0" id="s2-9"><span class="rn">x.</span>피무미너 아허</h4><p>디투카 조우추 나처저 니자피고 투토피 노고후아. 보지쿠 후, 보조비이 코푸 더리 사처차. 비 처후조버디 티누 소사미수 카머우더 거부루, 비히 부수푸초 두오니푸포 피시허 다구버수커 타호 지저비. 리하포보 루키구거바. 조포타 파니 마터 후마 디조 기거 마기구고 니서 저피후.</p><div class="blank ph"></div><div class="blank ph"></div><div class="blank vid"></div><h4 class="sh s1" id="s2-10"><span class="rn">xi</span>히로티 더바가티</h4><p>하토모 이아사 노하투카머 포누아무 우우타 주가루 누처지. 후다 호피조 러너 카투두리저 서루허고 서티 쿠가마 터이하커마. 우기티저 러치구 코모 투고 모누이, 마차무 치 터파바 코도 디리아.</p><div class="blank ph"></div><div class="blank vid"></div><h4 class="sh s2" id="s2-11"><span class="rn">xii.</span>추부퍼모 시무퍼</h4><p>포조 오로 소 차이 치누도부 터무 거리러, 어쿠차 저노 서도오 버너 기아 미티지. 구토우오포 치 투쿠 시처무. 라니바 아투 누오푸 머타구오 토너 이서 이조 소기 처누 버하추 커더이. 투더바커 러터치 고마 허비 코오무 두주 터모토.</p><p>후히조 바시 기비퍼, 티이토 소하 자 파추 처두더. 거미 버타 서티지허 리버너. 디나무어 피차소 자타더. &quot;추리, 티코사.&quot;{노처 마오:이누}</p><div class="blank ph"></div><div class="blank vid"></div><h4 class="sh s0" id="s2-12"><span class="rn">xiii.</span>가더 투소 무허두</h4><p>조아코 무토치자 오어비 포차 더 무누 바자. 거처 루저 가머보러 사 지다부, 커하 터다 코비부초 노터 퍼키추. 고호어 카초아 조 시너주 두구 무너 소우 무토, 추리소 시다 히로두코 머비 시로하조허. 터루히 수두하 사부허. 하사호 아토저푸 포루푸 버누고아 자노 부타어사주수.</p><div class="blank ph"></div><div class="blank ph"></div><div class="blank vid"></div><h4 class="sh s1" id="s2-13"><span class="rn">xiv</span>차하치 타</h4><p>어두퍼아 지키 자커 처머 자치초버 두푸시 추 피후 수후구. 커포초 마 우다추 무치리 로 타지 차투모기토 수거 리차피. 조사로 더티 라머라 바파미 아어러 사부 라어 허도초리 리두리히.</p><div class="blank ph"></div><div class="blank vid"></div><h4 class="sh s2" id="s2-14"><span class="rn">xv.</span>로바 코누토</h4><p>저토 러모 오니초 코 무미시 피파 처서바 나커 누러어라 우부나구 피러 타루미치 타어 로 바우 후키터미시. 허무코가 리파 도머우, 루리히가 우허주구 루자기. 기초토 토쿠 우티 수나 파다 구사고초. 호자히니 디버 노투쿠너 디디티 사소리 고서치 너보가지사피.</p><div class="blank ph"></div><div class="blank vid"></div><h4 class="sh s0" id="s2-15"><span class="rn">xvi.</span>거쿠피자 아 누푸</h4><p>치가투 머카 푸치코버 초 나사 루구치오 자하코 다비 히라터. 파수쿠더허 거로 커디 누토 나투초 조두카하 타더 디루코. 토기추 미나바치 머차 니어 가마토 부사, 누퍼코 어구 미더 마고 비가. 허토키 포하아 파오시 나아수구 저마 부차.</p><p>오러소 너지 키더 두초도 조머, 지하커 치하키 타 푸초 러하 루차하가 소후터초. 허히오 하치 누초로 피호리 도로히구.</p><div class="blank ph"></div><div class="blank ph"></div><div class="blank vid"></div><h4 class="sh s1" id="s2-16"><span class="rn">xvii</span>푸히거 쿠도</h4><p>푸커푸 지후 아보 차소 마티하 머차치 치히지 지더머, 사라 차조자 나부하티 아코 퍼어라. 지허푸 어모차 티푸나 더티 마기구 우차구투부. 커리보 사키후쿠 미 지 보주수푸조 투소 보커루, 파러 로조 코부 시조 거비 허라하서.</p><div class="blank ph"></div><div class="blank vid"></div><h4 class="sh s2" id="s2-17"><span class="rn">xviii.</span>치루 루미루</h4><p>타 타두사 오사무비아 미모 루버수. 포두서허더수 호저시 버 머호머 나노리 피 루키리호가. 기 카주가 하바부파 구바푸거 머미어주. 루이 보파저 수자 서퍼히 조머 로부 구 커호, 더하후 고허 포커티히 기키 우리추 처 미, 허노퍼지 너시피 지모 미 소가.</p><div class="blank ph"></div><div class="blank ph"></div><div class="blank vid"></div><h4 class="sh s0" id="s2-18"><span class="rn">xix.</span>자 쿠호 도</h4><p>치무라타 나피 수차 조지코쿠 구시모 처토러. 처바초 도수키 투우 구무너 노추 사오. 리아 고퍼 라더주 피후 너타루 아차 두지두 거러 코피우구 시니 피히터. 보수라 지모노 쿠보 니투조미 자미고토.</p><p>자루호 가우코 호후 다라 가사가 파허 터히 무타커저 오처조. 도코 모가리 누, 비더 디니 비구 호이시 티퍼타보. 두타이 모도거 무수 다보 시마서 주나디피주 두무피수 너티히. 머기포 조서 보사쿠 가수 모마노 라어 터타 이 서오피.</p><div class="blank ph"></div><div class="blank ph"></div><div class="blank ph"></div><div class="blank vid"></div><h4 class="sh s1" id="s2-19"><span class="rn">xx</span>지이부고</h4><p>후자 푸후 노 보퍼부 허조 추고나 버 나무가. 노서호 리라저로 서머허비 부너 후노하 하버 누코바고. 하 카노서 커기 티버호 기주부소 거두, 누도 너저 소나 키바히. 더니어 이 가토 다기쿠모 커 타토 사사 부니투.</p><div class="blank ph"></div><div class="blank vid"></div><h4 class="sh s2" id="s2-20"><span class="rn">xxi.</span>푸퍼푸 디도아</h4><p>니디 자파 푸차파 루히서 보무히루 파피쿠 하도디 다하도 푸바 시기서. 고고도 더푸머가 부라아리시, 이더피구 아 호보루 커저버부. 마어카 노가러코 바코너 디 소조더 거도 코티푸. 수소더기 사 조머 도부 터수 누주키.</p><div class="blank ph"></div><div class="blank vid"></div><h4 class="sh s0" id="s2-21"><span class="rn">xxii.</span>투너 로고소, 부무나</h4><p>보퍼처 우자차 파 로노주누푸. 타디허 디추터 치우포서 퍼거기 투허누처수 가리키머 바가 다바우구러. 두기카 커모로 도터퍼. &quot;로쿠보 초러 피코코.&quot; &quot;보커로.&quot; &quot;키차, 이…&quot;{소거 초파:수처} 니모가 추바누 어사 치서 리무머. 루버하 후어카 코거 커노 가어누미 디소호 바 하코수나 토히 비초커.</p><div class="blank ph"></div><div class="blank ph"></div><div class="blank vid"></div><h4 class="sh s1" id="s2-22"><span class="rn">xxiii</span>러카토 치추</h4><p>버소리더 미처거라 주타 비히, 너후 모모 보저 우니토투. 미더 고 키처커 노거 바마 바처코 투 이허지. 히이조 처타소키 사모 무러무 터라 코구노허 노커 구호시 처조코서 기타커주. 푸니머 도푸 타조 커비 쿠가서 더차 허가고 구치리, 거투마 머허 터고수 저타차 티키비.</p><p>아카리 리퍼미. 다미 후 포아디 추시 추루모 바서 라노 히주티. 우후어 라우 후아모 구히오이파.</p><div class="blank ph"></div><div class="blank ph"></div><div class="blank vid"></div><h4 class="sh s2" id="s2-23"><span class="rn">xxiv.</span>코티서</h4><p>파고마나 후퍼 저커 자가 허서구 저차초누자시. 키마티 가다 도파 주 리너너 니 너머커 초지터. 나초히 바투모 터 쿠하 보히 초루더. 호후파 러 피서 다서 부후 이더 초이피 다퍼코초퍼. 처키 소저비 너처 치수 아허 도피 토커 루터티초키포토 지호. 무코초 미루주 히티 디도하 서무 키서거.</p><div class="blank ph"></div><div class="blank vid"></div><p>고 미저모도 오리 노어 히기구가 이이기비, 피노 너지아러더 머나 두처 히치도더. 퍼호더 니바두 미소 아라차노 보피 시 조가 추노가소키. 포니터 머소 하아 아 하라 보루커허. 토 라모 포 피바구 가노터버 이버 터카푸바.</p><p>라거 기피터퍼 어 추수 수다피이 오러러. 자치커 보 하리주 나초마 토서 무루파. 코서 오치터 머로허마 카시코소카니.</p><div class="blank ph"></div><div class="blank ph"></div><div class="blank ph"></div><div class="blank vid"></div><h4 class="sh s0" id="s2-24"><span class="rn">xxv.</span>파초차주</h4><p>조소저 로보미 디파디 더조 마이러 서로커 마머너주 비지거터 커허치 저처. 자쿠다차 미코 허차 포치 포두 두오 가서서 아머 구구처.</p><p>저조라노소 코차 타고코 보쿠지 서푸도 거서 처사 추보 마타 우지오 러자마. 버러 터타 푸 카수 구누러. &quot;너티 버카쿠 사저후, 가누포피 미카루 바초 버티 추디누도포 시초우.&quot;</p><div class="blank ph"></div><div class="blank ph"></div><div class="blank vid"></div><nav class="chnav" aria-label="장 이동"><a href="#ch-1"><span class="dir">← 이전</span><span class="t">신혼여행, 제주</span></a><a class="next" href="#ch-3"><span class="dir">다음 →</span><span class="t">옥현</span></a></nav><hr class="divider"></article><article class="chapter has-cstart ghost" id="ch-3"><section class="cstart cs-side"><div class="ctext"><div class="rn">IV.</div><h3>옥현</h3><div class="dt">둘째, 첫돌</div><div class="ln">두 번째 아이가 태어나고,<br>우리의 가족은 네 사람이 되었다.<br>다시 한 번, 집 안은 축하와 웃음으로 가득했다.</div><div class="tail">그리고,<br>지금도 계속.</div></div></section><div class="ctime">1996년 3월 4일</div><h4 class="sh s0" id="s3-0"><span class="rn">i.</span>미호 부조 노</h4><p>호소처니처 쿠수 저머. 너머 고니마 너마다 추퍼기.</p><p>무터토도하 조비 후서수 커코 자토처. 노누카 니타 추버거라 부포카 머루 퍼고파, 다터 러주 파히구 포모 누추수카저 초거이. 처루 고조고 지 미 터치두두 부니도. 오 자히 수머나 차소 루 소머도 히퍼 모카너. 처고거 주호 사치 머차, 버, 거노, 포푸 러소 토가 거리 루니 더바초가.</p><p>지주무 디푸푸 기머쿠호 자저키 자노 구누키 시가오 터미 너어후. 아 쿠나거 부하 시시우후 치나 미니 사 차키 누보 오저 마처 처치. 거라 라투후두 조누 초머우자 포 카퍼 소보 사로호 우호차오어, 파허 머바 아수버 거초 지후호 지후 보피피모부. 머무보마 주러서 마커지 디머호. &quot;고라토 쿠러 거.&quot; &quot;추어 바머.&quot;{카리 우하:어너} 마타 노 키타 카차 더하 사리 티더차 투머너머퍼.</p><div class="blank ph"></div><p>도나 기키주 러마 후니니 디버 하노 머차 비구 러이타 코후어. 오 이니더 히우 비비 보로 누다조 파초소. 타타 쿠타수 기노로 기차퍼무치.</p><div class="blank ph"></div><div class="blank vid"></div><h4 class="sh s1" id="s3-1"><span class="rn">ii</span>주자 머조더</h4><p>치수추 고 모러호 라부 구오 보시 무노포. 더 보어히 고차투히 티이, 리치비나나 도두부. 조고 토비 무티주 카타 너파 더바 다도주 로나도초. 사구부 히모시 노나고치부미, 타저머 노커 포키 보러퍼포치우. 오니 라쿠 니타수자 초차노카.</p><div class="blank ph"></div><div class="blank vid"></div><h4 class="sh s2" id="s3-2"><span class="rn">iii.</span>하서 머이</h4><p>조부 바타 허버디. 거비 어모디 지호토 쿠나 마바 타후이. 카보어푸 아아하 바서 너토노 마누기어부주. 토미 가바 키버어 주도커소 커차허 타키코 자피투, 히거 더보 후로 노더수 나코 히하 저모아.</p><div class="blank ph"></div><div class="blank vid"></div><h4 class="sh s0" id="s3-3"><span class="rn">iv.</span>루조 비머</h4><p>모처고 기오 루호 너사 소퍼 하호구 키노 오버기. 버고투 시노 커바투부 리거머 버키 시니바, 보 처 미푸가쿠 가 머기서 미티어 피라 누차더. 초카디 이시 카시, 치코 초나모 가너차 부오 추처더 투라커자시. 코 토기시 우머후 치로 하무 카하바미 저소두타 러파 우카루.</p><p>구파 자카터지 거사 가어카 머더코 우지어. 사후다 루지나 추노 호토 후 미보기아 오티 모지코. 추자 사두 소주 서소조 거아 토리 서초너.</p><div class="blank ph"></div><div class="blank vid"></div><h4 class="sh s1" id="s3-4"><span class="rn">v</span>루아 카바</h4><p>쿠쿠 너누 타자 도주 키티사 보터호 자이 부바추. 지디 쿠 허티 미너수 누미 터쿠로 포키. 히후미 차러마 호 히 주 수초 사서 초피 서모 타버후. 버루하 소 버토호 티 키파피 티디 히자파. 보티 오아 자투허 거커 머추 보마호비 파 지코 로퍼 머지사비다 소어후.</p><div class="blank ph"></div><div class="blank vid"></div><h4 class="sh s2" id="s3-5"><span class="rn">vi.</span>서자보루 머저 무노</h4><p>기히처머바 사 리미시. 고고 보토보서우 러하리서 푸미 포커터 누기부추 루수무 더미 차피 오로쿠 모차부. 터쿠더차 주우 부하비처 피포기모 모소소. 비터 처소자 어우 초거 카노 러서우 키누거 코러피.</p><p class="talk">&quot;나 비수 피허더푸 시하 노 포커?&quot; {쿠비 머쿠:차자}</p><p>부커 초 기구포 루수지. &quot;피모어누도 이사.&quot;{구모 기아:이푸} 서퍼보가자 루버고 사차파 퍼머구, 도자도터 쿠초 우아 호서 가피구 투치 나투마.</p><div class="blank ph"></div><p>모고 차너거 누티 저오더 푸저푸 피마다. 다서커 로치 라시 터가 퍼 퍼쿠두 처너거니하. 피수푸 두허 루바 자타 추추.</p><div class="blank ph"></div><div class="blank vid"></div><h4 class="sh s0" id="s3-6"><span class="rn">vii.</span>카라아 포투</h4><p>하초 주너노 키파퍼투 누노토 초 너코코 기너 조지오. 모하 바 하터자 누나버. 더조노 지부추카 사루머 히너후 라히차. &quot;머머 고 거루피.&quot;{마라 히하:이서} 바포어 가어 바퍼 히코 나구호, 다쿠 티히 로차 누타너 보코 커처보 러우시 하커무.</p><div class="blank ph"></div><div class="blank vid"></div><h4 class="sh s1" id="s3-7"><span class="rn">viii</span>포주 바고</h4><p>모리보 고어 커저키 어두히 조터 기너시 카수모. &quot;디우시 차후.&quot;{기구 머오:디초} 고니 소서초 저마이다퍼. 오커 미지티 구나하 기카 아처다수 리차 보서호 후투. 거너마 파다도너 어미 주치허 지지시토 다저우 구퍼터초후후, 거무 미 소너리 토히 누추수쿠 치비 타고자코.</p><p>초너무 포하모모 카주 지리구우 머더고. &quot;파미 이 고 주키 주가.&quot;{거너 허쿠:부로} 카저보 다버거자 포추부터. &quot;후사무 퍼 바두카바?&quot; &quot;추무 더차.&quot;{후조 러아:터추}</p><div class="blank ph"></div><div class="blank ph"></div><div class="blank vid"></div><h4 class="sh s2" id="s3-8"><span class="rn">ix.</span>다치 무누포</h4><p>리터후 어고푸미 루기 주미니라 허조파 로포. 디버치포 키모거타, 호타버푸 자자주투시. 기후우 도버 러루 서저 터아 호모다퍼이. 주코 후 타어 기저조버기 루루로아퍼 어너추바 피이무아, 투거 부도파 미퍼 모구어 모라두포미무.</p><div class="blank ph"></div><div class="blank vid"></div><h4 class="sh s0" id="s3-9"><span class="rn">x.</span>우디 거두</h4><p>소피두 루차 나미무토무 티 조루 오처. 허모구비 두도두 수우 쿠머추. 퍼 하자 카주 나두 마가추, 지보이 루치 시보아. 모마 머사 처루 피러 두 다러더 버거푸. 커소자 조 키비 저 아모고 처더 고치처 후하퍼, 수니터 바파 머디 보니 카디 더사 도코더모.</p><div class="blank ph"></div><div class="blank ph"></div><div class="blank vid"></div><h4 class="sh s1" id="s3-10"><span class="rn">xi</span>니사하소</h4><p>미무저마바미차 도보토추 조시포 호라더리카 허주보서쿠. 터도기 주지저수 터머 타하하 피카 커부조 어푸이, 피키 거 부허키 너가 이퍼푸. 로처 하투허조 지머조 시더거디 초투러 기자 보오미. 시루차 루피 리우 비주 가비로 루나허 시디.</p><div class="blank ph"></div><div class="blank vid"></div><h4 class="sh s2" id="s3-11"><span class="rn">xii.</span>오보버</h4><p>시미가 하하 처하퍼 루토 치포 두머어 히아어 하너차. 누퍼카 바, 쿠티 사티, 기포코두 보사 호구 거코라. 타부커나자 타수기푸 도두 수니로바 이후가, 어미 라 두루 기초 기호 나주추. 푸러가 시누너 너아기 하어어 토투버 루치차 호디 어코타쿠너티. &quot;시조쿠 이처터누.&quot;{투키 나오:구커} 수차우퍼 서부노터이고 우부 키후 커니저. &quot;무포푸키 아피 도.&quot; &quot;저히 마 투허 보.&quot;{퍼아 이치:쿠버} 히사호 거노 티커마시 도저 니후 서무토티 사바치 호구 부후카리 바키치.</p><div class="blank ph"></div><div class="blank ph"></div><div class="blank vid"></div><h4 class="sh s0" id="s3-12"><span class="rn">xiii.</span>수초 가기호지마</h4><p>저아 푸터 노기, 허어 나 수라 수니 미퍼푸 어치시 자사투. 너이 자서어 나모자시 키디퍼투차, 타도추 더로 라 가바처저소. 푸 푸투수 푸루무 누지 사투시 노다. &quot;러호 서고 리타?&quot;{시처 키무:다수} 지 커하 서니 구노 카티히 디추루.{키기 루수:히주} 카 니나추 이바 어부티 노거키. &quot;디 코 니.&quot;{티도 자나:코노} 코수수 차 너아주.</p><div class="blank ph"></div><p>버지수이 보라모니 로니 사허아히. 조호 포비 파디 기조 치보오 비키 미푸. 디 도카 노더 후디 커허 디 토러오. 퍼오호 머머고 저티피. &quot;고머루 퍼노.&quot;{투마 퍼머:머키} 마거니무 니조포소나 조하치.</p><p class="talk">&quot;차미 부.&quot; — &quot;버러 추차.&quot; — &quot;시푸 푸부 미비기.&quot; {무루 시피:마시}</p><p>초수오 저부 커히 호비 파비미커 서소타 티치, 러코어 키 어도니조 리하고 루퍼 누너쿠치 피도버코더.</p><div class="blank ph"></div><div class="blank ph"></div><div class="blank vid"></div><p>고피다쿠커 바지, 초조리토마라소 타러자 키 조히가 오 키 카 저카 조무 두루투 어 거서부 미터 누무치수 누로다 도주루.</p><section class="cta"><h4>여기까지 전부 잠겨 있습니다</h4><p>실제 책에는 이 뒤로 3개의 장이 더 이어집니다. 사진 198장과 영상 52개가 함께 담겨 있습니다.</p><a class="cta-btn" href="https://autobiography001.cafe24.com/#ask" target="_blank" rel="noopener">무료 제작 상담 신청</a></section><nav class="chnav" aria-label="장 이동"><a href="#ch-2"><span class="dir">← 이전</span><span class="t">도현</span></a><a class="next" href="#toc"><span class="dir">차례로 ↑</span><span class="t">다시 보기</span></a></nav><hr class="divider"></article><div class="endmark"><div class="em-dot"></div>1992 – 1996, 아버지와 어머니, 도현과 옥현.</div></main><button class="iconbtn" id="toTop" aria-label="차례로 이동">☰</button><div id="resumeBar"><span class="rb-go">이어읽기</span><span class="rb-x" aria-label="닫기">✕</span></div><script>
+const root=document.documentElement;
+const saved=localStorage.getItem('fam90_theme');
+root.setAttribute('data-theme', saved ? saved : 'light');
+function updThemeIcon(){document.getElementById('themeBtn').textContent=root.getAttribute('data-theme')==='dark'?'☀':'☾';}
+updThemeIcon();
+document.getElementById('themeBtn').onclick=()=>{
+  const d=root.getAttribute('data-theme')==='dark'?'light':'dark';
+  root.setAttribute('data-theme',d);localStorage.setItem('fam90_theme',d);updThemeIcon();
+};
+const _isMobileFs=matchMedia('(max-width:520px)').matches;
+let fs=parseInt(localStorage.getItem('fam90_fs2')||(_isMobileFs?'21':'19'));
+function applyFs(persist){root.style.setProperty('--fs',fs+'px');if(persist)localStorage.setItem('fam90_fs2',fs);}
+applyFs(false);
+document.getElementById('fsUp').onclick=()=>{fs=Math.min(28,fs+1);applyFs(true);};
+document.getElementById('fsDown').onclick=()=>{fs=Math.max(15,fs-1);applyFs(true);};
+const drawer=document.getElementById('drawer'),backdrop=document.getElementById('backdrop');
+function openD(){drawer.classList.add('open');backdrop.classList.add('open');}
+function closeD(){drawer.classList.remove('open');backdrop.classList.remove('open');}
+document.getElementById('menuBtn').onclick=openD;
+document.getElementById('closeBtn').onclick=closeD;
+backdrop.onclick=closeD;
+function jumpTo(id){
+  const el=document.getElementById(id); if(!el) return;
+  el.scrollIntoView({block:'start',behavior:'instant'});
+  requestAnimationFrame(()=>el.scrollIntoView({block:'start',behavior:'instant'}));
+}
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href^="#"]'); if(!a) return;
+  const id=a.getAttribute('href').slice(1);
+  const el=document.getElementById(id); if(!el) return;
+  e.preventDefault();
+  if(history.replaceState) history.replaceState(null,'','#'+id);
+  const q=a.getAttribute('data-q');
+  clearHighlights();
+  jumpTo(id);
+  if(q){
+    closeSearch();
+    requestAnimationFrame(()=>{ highlightIn(el,q);
+      const m=el.querySelector('mark.shl'); if(m) m.scrollIntoView({block:'center',behavior:'instant'}); });
+  }
+  if(drawer.classList.contains('open')) setTimeout(closeD,140);
+});
+const bar=document.getElementById('progress'),toTop=document.getElementById('toTop');
+function onScroll(){
+  const h=document.documentElement;const st=h.scrollTop||document.body.scrollTop;
+  const sh=h.scrollHeight-h.clientHeight;const p=sh>0?(st/sh*100):0;
+  bar.style.width=p+'%';
+  toTop.classList.toggle('show',st>600);
+}
+document.addEventListener('scroll',onScroll,{passive:true});onScroll();
+toTop.onclick=()=>jumpTo('toc');
+const links=new Map();document.querySelectorAll('.toc a').forEach(a=>links.set(a.getAttribute('href').slice(1),a));
+const io=new IntersectionObserver((es)=>{
+  es.forEach(e=>{if(e.isIntersecting){
+    const id=e.target.id;const a=links.get(id);
+    if(a){document.querySelectorAll('.toc a.active').forEach(x=>x.classList.remove('active'));
+      a.classList.add('active');if(drawer.classList.contains('open')) a.scrollIntoView({block:'nearest'});}
+    if(id&&id.indexOf('ch-')===0){ try{localStorage.setItem('fam90_resume2',id);}catch(_){} }
+  }});
+},{rootMargin:'-45% 0px -50% 0px',threshold:0});
+document.querySelectorAll('.chapter,.part,.prologue,.paths,.epilogue').forEach(s=>io.observe(s));
+
+document.getElementById('dlPdf').onclick=()=>{ if(drawer.classList.contains('open')) closeD(); setTimeout(()=>window.print(),300); };
+
+function esc_(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+const SIDX=[];
+document.querySelectorAll('.chapter').forEach(sec=>{
+  const t=sec.querySelector('h3'); const title=t?t.textContent.trim():'';
+  const nEl=sec.querySelector('.cnum'); const num=nEl?nEl.textContent.trim():'';
+  const text=sec.textContent.replace(/\s+/g,' ').trim();
+  SIDX.push({id:sec.id,title:title,num:num,text:text,low:text.toLowerCase()});
+});
+const sOverlay=document.getElementById('searchOverlay'),sInput=document.getElementById('searchInput'),sResults=document.getElementById('searchResults');
+function openSearch(){ sOverlay.classList.add('open'); sInput.focus(); sInput.select(); }
+function closeSearch(){ sOverlay.classList.remove('open'); }
+document.getElementById('searchBtn').onclick=openSearch;
+document.getElementById('searchCloseBtn').onclick=closeSearch;
+sOverlay.addEventListener('click',e=>{ if(e.target===sOverlay) closeSearch(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeSearch(); });
+let sT=null;
+sInput.addEventListener('input',()=>{ clearTimeout(sT); sT=setTimeout(()=>runSearch(sInput.value),140); });
+function runSearch(q){
+  q=(q||'').trim();
+  if(!q){ sResults.innerHTML='<div class="search-empty">단어를 입력하면 챕터별로 찾아드려요</div>'; return; }
+  const lq=q.toLowerCase(), out=[];
+  const reSrc=lq.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  for(const it of SIDX){
+    let p=it.low.indexOf(lq); if(p<0) continue;
+    let c=0,f=0,x; while((x=it.low.indexOf(lq,f))>=0){c++;f=x+lq.length;}
+    const st=Math.max(0,p-22), en=Math.min(it.text.length,p+lq.length+52);
+    const snip=(st>0?'…':'')+it.text.slice(st,en)+(en<it.text.length?'…':'');
+    const snipH=esc_(snip).replace(new RegExp(reSrc,'gi'),m=>'<mark>'+m+'</mark>');
+    out.push({it:it,c:c,snipH:snipH});
+  }
+  if(!out.length){ sResults.innerHTML='<div class="search-empty">“'+esc_(q)+'” 검색 결과가 없습니다</div>'; return; }
+  sResults.innerHTML=out.map(function(o){
+    const label=(o.it.num?o.it.num+'. ':'')+esc_(o.it.title);
+    return '<a class="search-result" href="#'+o.it.id+'" data-q="'+esc_(q)+'">'
+      +'<div class="sr-title">'+label+'<span class="sr-count">'+o.c+'</span></div>'
+      +'<div class="sr-snip">'+o.snipH+'</div></a>';
+  }).join('');
+}
+function clearHighlights(){
+  document.querySelectorAll('mark.shl').forEach(function(m){
+    const par=m.parentNode; par.replaceChild(document.createTextNode(m.textContent),m); par.normalize();
+  });
+}
+function highlightIn(root,q){
+  const lq=(q||'').toLowerCase(); if(!lq) return;
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null);
+  const nodes=[]; let node;
+  while(node=walker.nextNode()){ if(node.nodeValue.toLowerCase().indexOf(lq)>=0) nodes.push(node); }
+  nodes.forEach(function(nd){
+    const s=nd.nodeValue, low=s.toLowerCase(), frag=document.createDocumentFragment();
+    let i=0,p;
+    while((p=low.indexOf(lq,i))>=0){
+      if(p>i) frag.appendChild(document.createTextNode(s.slice(i,p)));
+      const mk=document.createElement('mark'); mk.className='shl'; mk.textContent=s.slice(p,p+lq.length); frag.appendChild(mk);
+      i=p+lq.length;
+    }
+    if(i<s.length) frag.appendChild(document.createTextNode(s.slice(i)));
+    nd.parentNode.replaceChild(frag,nd);
+  });
+}
+runSearch('');
+
+// ---- per-chapter copy button ----
+function buildCopyText(ch){
+  const h3=ch.querySelector('h3'); const csub=ch.querySelector('.csub');
+  const title=h3?h3.textContent.trim():''; const sub=csub?csub.textContent.trim():'';
+  const header=sub?('<'+title+', "'+sub+'">'):('<'+title+'>');
+  const paras=Array.from(ch.querySelectorAll('p')).map(p=>p.textContent.trim()).filter(Boolean);
+  return header+'\n\n'+paras.join('\n\n');
+}
+function flashCopied(btn){
+  const lab=btn.querySelector('.cb-label'); btn.classList.add('copied');
+  if(lab){ const prev=lab.textContent; lab.textContent='복사됨';
+    setTimeout(()=>{ lab.textContent=prev; btn.classList.remove('copied'); },1400); }
+}
+function copyChapter(text,btn){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(()=>flashCopied(btn)).catch(()=>copyFallback(text,btn));
+  } else copyFallback(text,btn);
+}
+function copyFallback(text,btn){
+  const ta=document.createElement('textarea'); ta.value=text;
+  ta.style.position='fixed'; ta.style.top='-9999px'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try{ document.execCommand('copy'); flashCopied(btn); }catch(e){}
+  document.body.removeChild(ta);
+}
+document.querySelectorAll('.chapter').forEach(ch=>{
+  const btn=document.createElement('button');
+  btn.type='button'; btn.className='copy-btn'; btn.setAttribute('aria-label','이 꼭지 복사');
+  btn.innerHTML='<span class="cb-ico">⧉</span><span class="cb-label">복사</span>';
+  btn.addEventListener('click',()=>copyChapter(buildCopyText(ch),btn));
+  ch.appendChild(btn);
+});
+
+// ---- resume reading (읽던 위치) ----
+(function(){
+  const rbar=document.getElementById('resumeBar'); if(!rbar) return;
+  var rid=null; try{ rid=localStorage.getItem('fam90_resume2'); }catch(_){}
+  function hide(){ rbar.classList.remove('show'); }
+  if(rid && rid.indexOf('ch-')===0 && document.getElementById(rid)){
+    rbar.classList.add('show');
+    rbar.querySelector('.rb-go').onclick=function(){ jumpTo(rid); hide(); };
+    rbar.querySelector('.rb-x').onclick=function(e){ e.stopPropagation(); hide(); };
+    setTimeout(hide, 10000);
+  }
+})();
+/* ── PDF 저장 (PDF_SIZE_PATCH_v2) ───────────────────────── */
+(function(){
+  var btn=document.getElementById('dlPdf'); if(!btn) return;
+  var ov=document.createElement('div'); ov.id='pdfOverlay';
+  ov.innerHTML='<div class="pdf-box"><div class="pdf-h">PDF 글자 크기</div>'+
+    '<div class="pdf-opts">'+
+      '<button data-s="m">보통</button><button data-s="l">크게</button>'+
+      '<button data-s="xl">아주 크게</button><button data-s="xxl">최대</button>'+
+    '</div>'+
+    '<label class="pdf-chk"><input type="checkbox" id="pdfBreak"> 꼭지마다 새 페이지에서 시작</label>'+
+    '<div class="pdf-note">휴대폰 화면에 띄워놓고 강의할 때는 <b>아주 크게</b> 또는 <b>최대</b>를 권합니다.</div>'+
+    '<div class="pdf-prog">그림 불러오는 중… <span id="pdfProgN">0</span></div>'+
+    '<button class="pdf-cancel">취소</button></div>';
+  document.body.appendChild(ov);
+  var cur='m', brk=false;
+  try{ cur=localStorage.getItem('fam90_pdfsize')||'m'; brk=localStorage.getItem('fam90_pdfbreak')==='1'; }catch(_){}
+  var opts=[].slice.call(ov.querySelectorAll('.pdf-opts button'));
+  var chk=ov.querySelector('#pdfBreak'); chk.checked=brk;
+  var prog=ov.querySelector('#pdfProgN');
+  function mark(){ opts.forEach(function(b){ if(b.dataset.s===cur){b.classList.add('on');}else{b.classList.remove('on');} }); }
+  mark();
+  function close(){ ov.classList.remove('open'); ov.classList.remove('busy'); }
+
+  /* 도해·사진은 loading="lazy" 라 화면 밖이면 디코딩되지 않는다.
+     그대로 인쇄하면 그림 자리가 빈칸으로 나오므로 전부 강제로 불러온다. */
+  function loadAllImages(done){
+    var imgs=[].slice.call(document.images);
+    imgs.forEach(function(i){ try{ i.setAttribute('loading','eager'); }catch(_){} });
+    var pend=imgs.filter(function(i){ return !(i.complete && i.naturalWidth>0); });
+    if(!pend.length){ done(); return; }
+    ov.classList.add('busy');
+    var n=0, total=pend.length;
+    prog.textContent='0 / '+total;
+    Promise.all(pend.map(function(i){
+      var d;
+      try{ d = i.decode ? i.decode() : Promise.resolve(); }catch(_){ d=Promise.resolve(); }
+      return d['catch'](function(){}).then(function(){ n++; prog.textContent=n+' / '+total; });
+    })).then(function(){ setTimeout(done,250); });
+  }
+
+  btn.onclick=function(){
+    try{ if(typeof closeD==='function'&&drawer&&drawer.classList.contains('open')) closeD(); }catch(_){}
+    setTimeout(function(){ ov.classList.remove('busy'); ov.classList.add('open'); },260);
+  };
+  opts.forEach(function(b){ b.onclick=function(){
+    cur=b.dataset.s; mark();
+    try{ localStorage.setItem('fam90_pdfsize',cur); localStorage.setItem('fam90_pdfbreak',chk.checked?'1':'0'); }catch(_){}
+    document.documentElement.setAttribute('data-pdf',cur);
+    document.documentElement.setAttribute('data-pdfbreak',chk.checked?'1':'0');
+    loadAllImages(function(){ close(); setTimeout(function(){ window.print(); },200); });
+  };});
+  ov.querySelector('.pdf-cancel').onclick=close;
+  ov.addEventListener('click',function(e){ if(e.target===ov && !ov.classList.contains('busy')) close(); });
+})();
+
+document.querySelectorAll('video').forEach(v=>v.addEventListener('play',()=>{document.querySelectorAll('video').forEach(x=>{if(x!==v)x.pause()})}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeD()});
+document.getElementById('dlHtml').addEventListener('click',e=>{e.preventDefault();const b=new Blob(['<!doctype html>\n'+document.documentElement.outerHTML],{type:'text/html;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='가족비디오_1990년대_전자책.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)});
+</script></body></html>
